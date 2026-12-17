@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_food_title">Log food</string>
+    <string name="search_food">Search foods, for example biryani or roti</string>
+    <string name="repeat_yesterday">Repeat from yesterday</string>
+    <string name="slot_breakfast">Breakfast (%1$d)</string>
+    <string name="slot_lunch">Lunch (%1$d)</string>
+    <string name="slot_dinner">Dinner (%1$d)</string>
+    <string name="repeated">Added %1$d foods from yesterday</string>
+    <string name="favourites">Favourites</string>
+    <string name="recent">Recently eaten</string>
+    <string name="all_foods">All foods</string>
+    <string name="no_results">Nothing found. Try another name, or add your own food below.</string>
+    <string name="add_own_food">Add your own food</string>
+    <string name="favourite_on">Remove from favourites</string>
+    <string name="favourite_off">Add to favourites</string>
+    <string name="kcal_per_portion">%1$s · %2$d kcal</string>
+    <string name="not_your_diet">Doesn\'t match your diet</string>
+    <string name="contains">Contains: %1$s</string>
+    <string name="approx_note">Food values are approximate for now. A dietitian will check them.</string>
+
+    <string name="how_much">How much did you have?</string>
+    <string name="portion_is">1 portion = %1$s</string>
+    <string name="portion_half">Half</string>
+    <string name="portion_one">1</string>
+    <string name="portion_one_half">1½</string>
+    <string name="portion_two">2</string>
+    <string name="portion_three">3</string>
+    <string name="preview">%1$d kcal · %2$d g protein</string>
+    <string name="add">Add</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="added">Added</string>
+
+    <string name="own_food_title">Add your own food</string>
+    <string name="own_food_name">Name</string>
+    <string name="own_food_portion">Portion, for example 1 plate</string>
+    <string name="own_food_kcal">Calories (kcal)</string>
+    <string name="own_food_protein">Protein (g), if you know</string>
+    <string name="own_food_carbs">Carbohydrate (g), if you know</string>
+    <string name="own_food_fat">Fat (g), if you know</string>
+
+    <string name="drinks_title">Log a drink</string>
+    <string name="drinks_today">Today\'s drinks</string>
+    <string name="water_progress">Water: %1$.1f of %2$.1f litres</string>
+    <string name="drink_water">Water\n250 ml</string>
+    <string name="drink_tea_no_sugar">Tea, no sugar\n1 cup</string>
+    <string name="drink_tea_sugar">Tea with sugar\n1 cup</string>
+    <string name="drink_coffee">Coffee\n1 cup</string>
+    <string name="drink_cola">Cola\n1 can</string>
+    <string name="drink_juice">Juice\n1 glass</string>
+    <string name="drink_energy">Energy drink\n1 can</string>
+    <string name="delete">Delete</string>
+
+    <string name="fb_kcal_left">Good. About %1$d kcal left for today.</string>
+    <string name="fb_on_target">You\'re within today\'s calorie target. Well done.</string>
+    <string name="fb_above">You\'re above today\'s target. That\'s fine on a heavy day, and tomorrow starts fresh.</string>
+    <string name="fb_low_protein">Low on protein today. %1$s would help.</string>
+    <string name="fb_high_sugar">That\'s a lot of sugar today (%1$d g). Water or tea without sugar is an easy swap.</string>
+    <string name="fb_high_caffeine">That\'s a lot of caffeine today (%1$d mg). Try water for your next drink.</string>
+    <string name="or">or</string>
+
+    <string name="pf_dal">dal</string>
+    <string name="pf_chickpeas">chickpeas</string>
+    <string name="pf_eggs">eggs</string>
+    <string name="pf_chicken">chicken</string>
+    <string name="pf_fish">fish</string>
+    <string name="pf_yoghurt">yoghurt</string>
+    <string name="pf_paneer">paneer</string>
+    <string name="pf_labneh">labneh</string>
+    <string name="pf_milk">milk</string>
+    <string name="pf_peanuts">peanuts</string>
+    <string name="pf_lentil_soup">lentil soup</string>
+    <string name="pf_beans">beans</string>
+
+    <string name="meal_gap_channel">Meal reminders</string>
+    <string name="meal_gap_title">Time for a bite?</string>
+    <string name="meal_gap_text">It\'s been a while since you ate. A quick snack will help you keep going.</string>
+</resources>

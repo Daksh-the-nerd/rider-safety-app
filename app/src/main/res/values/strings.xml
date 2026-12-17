@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Rider Health</string>
+    <string name="tab_today">Today</string>
+    <string name="tab_food">Food</string>
+    <string name="tab_drinks">Drinks</string>
+    <string name="tab_calendar">Calendar</string>
+    <string name="tab_profile">Profile</string>
+</resources>

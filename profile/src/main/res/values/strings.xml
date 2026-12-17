@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="next">Next</string>
+    <string name="back">Back</string>
+    <string name="skip">Skip</string>
+    <string name="save">Save</string>
+    <string name="saved">Saved</string>
+    <string name="step_of">Step %1$d of %2$d</string>
+
+    <string name="welcome_title">Welcome</string>
+    <string name="welcome_body">This app works out what your body needs to eat and drink each day, and helps you stay healthy at work. Everything you enter stays on this phone.</string>
+    <string name="language_title">Choose your language</string>
+    <string name="language_note">Hindi, Urdu and Arabic are coming in a later update. The app is in English for now.</string>
+
+    <string name="about_title">About you</string>
+    <string name="about_body">These are used to work out your daily food and water targets.</string>
+    <string name="name_optional">Your name (optional)</string>
+    <string name="age">Age (years)</string>
+    <string name="sex">Sex</string>
+    <string name="male">Male</string>
+    <string name="female">Female</string>
+    <string name="height">Height (cm)</string>
+    <string name="weight">Weight (kg)</string>
+    <string name="error_age">Enter an age between 13 and 100</string>
+    <string name="error_height">Enter a height between 120 and 230 cm</string>
+    <string name="error_weight">Enter a weight between 30 and 250 kg</string>
+
+    <string name="work_title">What work do you do?</string>
+    <string name="work_rider">Delivery rider (motorbike)</string>
+    <string name="work_outdoor">Other outdoor work</string>
+    <string name="work_indoor">Indoor work</string>
+    <string name="work_other">Something else</string>
+    <string name="work_rider_note">Riders will also get Rider mode in a later update: crash detection and help in an emergency.</string>
+
+    <string name="food_title">How do you eat?</string>
+    <string name="diets">Choose any that apply</string>
+    <string name="diet_halal">Halal</string>
+    <string name="diet_vegetarian">Vegetarian (no meat, fish or egg)</string>
+    <string name="diet_vegan">Vegan</string>
+    <string name="diet_jain">Jain</string>
+    <string name="diet_no_beef">No beef</string>
+    <string name="diet_no_pork">No pork</string>
+    <string name="allergies">Allergies or foods to avoid</string>
+    <string name="allergen_gluten">Gluten (wheat)</string>
+    <string name="allergen_dairy">Milk and dairy</string>
+    <string name="allergen_egg">Egg</string>
+    <string name="allergen_peanut">Peanuts</string>
+    <string name="allergen_tree_nut">Tree nuts</string>
+    <string name="allergen_sesame">Sesame</string>
+    <string name="allergen_soy">Soy</string>
+    <string name="allergen_fish">Fish</string>
+    <string name="allergen_shellfish">Shellfish</string>
+
+    <string name="contacts_title">Emergency contacts</string>
+    <string name="contacts_body">Up to 3 people we can alert if you need help. Rider mode will use these in a later update.</string>
+    <string name="contact_name">Name</string>
+    <string name="contact_phone">Phone number</string>
+    <string name="contact_n">Contact %1$d</string>
+
+    <string name="health_title">Health details (optional)</string>
+    <string name="health_body">Only if you want to. These stay private on your phone and help set safer limits later.</string>
+    <string name="conditions">Medical conditions (for example diabetes, high blood pressure)</string>
+    <string name="medicines">Medicines you take regularly</string>
+    <string name="past_heat">I have fainted or had heat illness before</string>
+
+    <string name="done_title">You\'re all set</string>
+    <string name="done_body">Your daily targets:</string>
+    <string name="target_calories">Calories: about %1$d to %2$d kcal</string>
+    <string name="target_protein">Protein: about %1$d to %2$d g</string>
+    <string name="target_water">Water: about %1$.1f to %2$.1f litres</string>
+    <string name="targets_placeholder_note">These are starting estimates. A dietitian will check them before the app is used by others.</string>
+    <string name="start_using">Start using the app</string>
+
+    <string name="profile_title">Your profile</string>
+    <string name="bmi">BMI: %1$.1f</string>
+    <string name="bmi_note">BMI compares weight with height. It is a rough guide only, not a judgement.</string>
+    <string name="weight_reminder">It\'s been a month since you updated your weight. Is it still right?</string>
+</resources>

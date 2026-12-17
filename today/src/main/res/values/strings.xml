@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today">Today</string>
+    <string name="hello_name">Hello, %1$s</string>
+    <string name="hello">Hello</string>
+    <string name="calories">Calories</string>
+    <string name="protein">Protein</string>
+    <string name="water">Water</string>
+    <string name="kcal_of">%1$d of %2$d–%3$d kcal</string>
+    <string name="g_of">%1$d of %2$d–%3$d g</string>
+    <string name="litres_of">%1$.1f of %2$.1f–%3$.1f L</string>
+    <string name="sugar_caffeine">Sugar %1$d g · Caffeine %2$d mg</string>
+    <string name="log_food">Log food</string>
+    <string name="log_drink">Log a drink</string>
+    <string name="meals_today">Today\'s food</string>
+    <string name="nothing_yet">Nothing logged yet today. Tap Log food to add your first meal.</string>
+    <string name="portions_x">%1$s × %2$s · %3$d kcal</string>
+    <string name="change_portions">Change amount</string>
+    <string name="delete">Delete</string>
+    <string name="score_so_far">Score so far: %1$d</string>
+    <string name="score_title">Daily score</string>
+    <string name="targets_note">Targets are starting estimates until a dietitian checks them.</string>
+
+    <string name="calendar">Calendar</string>
+    <string name="prev_month">Previous month</string>
+    <string name="next_month">Next month</string>
+    <string name="legend_green">80 and up</string>
+    <string name="legend_yellow">60 to 79</string>
+    <string name="legend_red">Below 60</string>
+    <string name="legend_grey">Nothing logged</string>
+    <string name="day_score">Score: %1$d out of 100</string>
+    <string name="day_no_score">Nothing logged on this day.</string>
+    <string name="part_food">Food</string>
+    <string name="part_drinks">Drinks</string>
+    <string name="part_effort">Effort in a safe range</string>
+    <string name="part_breaks">Breaks taken</string>
+    <string name="part_points">%1$d of %2$d</string>
+    <string name="not_measured">Not measured yet</string>
+    <string name="not_measured_note">Effort and breaks are measured once the band is connected. Until then the score only counts food and drinks.</string>
+    <string name="drinks">Drinks</string>
+    <string name="food_heading">Food</string>
+    <string name="close">Close</string>
+</resources>
