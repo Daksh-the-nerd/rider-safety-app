@@ -24,6 +24,7 @@ import app.riderhealth.engine.Allergen
 import app.riderhealth.engine.Diet
 import app.riderhealth.engine.Sex
 import app.riderhealth.engine.WorkType
+import kotlin.math.roundToInt
 
 // Each part of the profile is its own block, used both by the first-time setup and the profile screen.
 
@@ -150,8 +151,8 @@ fun HealthSection(vm: ProfileViewModel) {
 fun TargetsSummary(vm: ProfileViewModel) {
     val t = vm.targets() ?: return
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.target_calories, t.calories.low.toInt(), t.calories.high.toInt()), style = MaterialTheme.typography.bodyLarge)
-        Text(stringResource(R.string.target_protein, t.proteinG.low.toInt(), t.proteinG.high.toInt()), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.target_calories, t.calories.low.roundToInt(), t.calories.high.roundToInt()), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.target_protein, t.proteinG.low.roundToInt(), t.proteinG.high.roundToInt()), style = MaterialTheme.typography.bodyLarge)
         Text(stringResource(R.string.target_water, t.waterMl.low / 1000, t.waterMl.high / 1000), style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(4.dp))
         Text(stringResource(R.string.targets_placeholder_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

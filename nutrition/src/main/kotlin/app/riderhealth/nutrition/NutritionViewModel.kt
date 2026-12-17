@@ -124,9 +124,11 @@ class NutritionViewModel(
      * For drinks, only the sugar and caffeine notes are shown, to keep it short.
      */
     private suspend fun showFeedback(onlyNotes: Boolean = false) {
-        val t = targets.value ?: return
+        // Read the profile directly, so feedback works even before any screen has loaded the targets.
+        val profile = profileRepo.get() ?: return
+        val t = runCatching { TargetCalculator.calculate(profile.toBodyProfile()) }.getOrNull() ?: return
         val day = logRepo.daySummaryNow(DateKeys.today())
-        val all = FeedbackEngine.afterLogging(t, day, preferences.value, LocalTime.now().hour)
+        val all = FeedbackEngine.afterLogging(t, day, profile.preferences(), LocalTime.now().hour)
         val shown = if (onlyNotes) all.filter { it is Feedback.HighSugar || it is Feedback.HighCaffeine } else all
         feedback.value = shown.ifEmpty { null }
     }

@@ -67,3 +67,10 @@ The food list is built by `scripts/make_foods.py` into `data/src/main/assets/foo
 ## Run the tests
 
 In Android Studio's terminal: `./gradlew test`
+
+There are 31 tests:
+- 25 check every calculation (targets, feedback, meal-gap rule, daily score) against worked examples.
+- 5 check the food list (every food complete, diet and allergen rules, search).
+- 1 opens the whole app on the computer (no phone) and taps through setup, logging biryani and water, Today, Calendar and Profile.
+
+Two bugs that test found were fixed before hand-over: the top of the calorie range was cut off instead of rounded, and meal feedback didn't appear until the Today screen had loaded.

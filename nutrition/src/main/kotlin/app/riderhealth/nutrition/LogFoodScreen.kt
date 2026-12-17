@@ -50,6 +50,7 @@ import app.riderhealth.data.MealSlot
 import app.riderhealth.data.nutrients
 import app.riderhealth.engine.FoodPreferences
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 
 /** Search the food list, quick add, favourites, and add your own food. Goal: a meal in under 10 seconds. */
 @Composable
@@ -147,7 +148,7 @@ private fun FoodRow(food: FoodEntity, prefs: FoodPreferences, onPick: (FoodEntit
     ) {
         Column(Modifier.weight(1f)) {
             Text(food.name, style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.kcal_per_portion, food.portion, food.kcal.toInt()), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.kcal_per_portion, food.portion, food.kcal.roundToInt()), style = MaterialTheme.typography.bodyMedium)
             if (!fit.fitsDiet) Text(stringResource(R.string.not_your_diet), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             if (fit.allergensFound.isNotEmpty()) Text(
                 stringResource(R.string.contains, fit.allergensFound.joinToString { it.name.lowercase().replace('_', ' ') }),
@@ -188,7 +189,7 @@ fun PortionDialog(food: FoodEntity, onDismiss: () -> Unit, onAdd: (Double) -> Un
                     selected = portions,
                     onSelect = { portions = it },
                 )
-                Text(stringResource(R.string.preview, n.kcal.toInt(), n.proteinG.toInt()), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.preview, n.kcal.roundToInt(), n.proteinG.roundToInt()), style = MaterialTheme.typography.titleMedium)
             }
         },
         confirmButton = { TextButton({ onAdd(portions) }) { Text(stringResource(R.string.add)) } },
