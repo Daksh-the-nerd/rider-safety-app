@@ -22,7 +22,7 @@ This document says, in plain words, how the app's nutrition features and daily h
 7. Weight check-ins.
 8. The end-of-day health score and the calendar.
 
-**Later (stage 4):** barcode scanning and food photo recognition. The design leaves room for both (section 4).
+**Later (stage 4):** voice food logging in any language, and food photo recognition. The design leaves room for both (section 4).
 
 ---
 
@@ -64,7 +64,7 @@ Targets are shown as a **range** ("about 2,600 to 2,900 kcal"), never a single e
 ### The food list
 - A starter list of foods and dishes **common in the UAE**: South Asian (rice, roti, dal, biryani, curries), Arab (shawarma, hummus, falafel, manakish), fast food, snacks, fruit and drinks.
 - Each item has calories, protein, carbohydrate, fat, sugar and salt **per everyday portion**.
-- Values come from **published food composition tables**, and each item records its source. Nothing is made up.
+- Values must come from **published food composition tables**, with each item's source recorded. The stage 1 starter list (108 foods) uses **approximate typical values, each marked approximate**, until a dietitian checks them against published tables.
 - The list ships inside the app, so it **works offline**.
 - Users can add their own foods.
 
@@ -74,11 +74,14 @@ Targets are shown as a **range** ("about 2,600 to 2,900 kcal"), never a single e
 
 ---
 
-## 4. Room for barcodes and photos (stage 4)
+## 4. Room for voice and photos (stage 4)
 
-- **Barcode scanning:** looks up packaged food in **Open Food Facts**, a free open database. If a product is not found, the user picks a close match.
+- **Voice food logging:** the user taps the microphone and says what they ate in the language they are comfortable with, for example "do roti aur dal", "shawarma and a Pepsi" or a mix of languages. The app turns speech into text with the phone's speech service, picks out the foods and amounts, matches them to the food list, and shows them for a **one-tap confirm or correction**. Nothing is logged until the user confirms.
+  - The phone's speech service (usually Google's) supports English, Hindi, Urdu and Arabic, but on many phones it **needs an internet connection** and the voice is processed by that service. The app says this the first time, and typing stays available offline.
+  - Food names in each language are added to the food list's other names (for example "chawal" for rice), so matching works across languages.
 - **Food photo recognition:** the user snaps a meal, the app suggests what it might be and the portion, and **the user always confirms or corrects it**. It must be tested on real meals (thalis, curries, mixed plates) before it is relied on.
 - Both feed the same food log, so nothing else changes when they arrive.
+- **Barcode scanning was dropped** on 17 December 2026.
 
 ---
 
