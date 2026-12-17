@@ -2,7 +2,7 @@
 
 Status: **draft for review**, 17 December 2026
 
-This document says, in plain words, how the app's crash detection should work. The code follows it. If something here is wrong, change it here first.
+This document says, in plain words, how the app's crash detection should work. Crash detection is part of **Rider mode**, the safety features for delivery riders inside a health and nutrition app. The nutrition and health core has its own specs: `nutrition-spec.md` and `band-and-health-spec.md`. The code follows it. If something here is wrong, change it here first.
 
 ---
 
@@ -18,7 +18,7 @@ This document says, in plain words, how the app's crash detection should work. T
 
 ## 2. When it runs
 
-- The rider taps **Start shift**. Crash detection runs until they tap **End shift**.
+- Crash detection runs only in **Rider mode**. The rider taps **Start shift**, and it runs until they tap **End shift**.
 - While on shift, Android shows a small permanent notice: "Rider Safety is on". This keeps the app running in the background.
 - Before a shift can start, the app checks it has what it needs: location, motion sensors, permission to send texts, at least one emergency contact, and battery saving turned off for this app. If anything is missing, it explains what and why in simple words.
 - Location is only recorded **during a shift**.

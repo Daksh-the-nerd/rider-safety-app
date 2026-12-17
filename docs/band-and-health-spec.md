@@ -2,7 +2,7 @@
 
 Status: **draft for review**, 17 December 2026
 
-This document says, in plain words, how the app uses the Polar Loop band and how the health features should work. The code follows it. If something here is wrong, change it here first. Crash detection has its own spec: `crash-detection-spec.md`.
+This document says, in plain words, how the app uses the Polar Loop band and how the health features should work. The code follows it. If something here is wrong, change it here first. Nutrition and the daily score have their own spec: `nutrition-spec.md`. Crash detection, part of Rider mode, has its own spec: `crash-detection-spec.md`.
 
 **All alerts in this spec are wellness guidance, not medical advice.** The app says "you may be at risk", never "you are about to faint" or "you have heat stroke". Doctors set every threshold before riders use it.
 
@@ -12,14 +12,14 @@ This document says, in plain words, how the app uses the Polar Loop band and how
 
 **In:**
 1. Connecting the band and reading its data.
-2. Effort: how hard the rider is working.
+2. Effort: how hard the body is working.
 3. Heat-strain alerts.
 4. Overexhaustion alerts.
 5. Tiredness over a long shift.
 6. Knowing the band is worn and the data is real.
 7. The numbers the food, water and daily score features take from all of this.
 
-**Not here:** crash detection (its own spec), the food photo feature, the water log screens, the map, and mental health (version 2).
+**Not here:** nutrition, water logging and the daily score (`nutrition-spec.md`), crash detection (`crash-detection-spec.md`), the map, and mental health (version 2).
 
 ---
 
@@ -148,7 +148,7 @@ Skin temperature on its own is never enough: it changes with sun, wind and sleev
 | Time in each effort colour | Effort score | Daily score |
 | Breaks taken after a suggestion | Alerts and phone speed | Daily score |
 
-The food and water targets and the daily score have their own screens; this spec only defines the numbers they receive.
+The food and water targets and the daily score are defined in `nutrition-spec.md`; this spec only defines the numbers they receive.
 
 ---
 
