@@ -92,13 +92,13 @@ fun CalendarScreen(vm: TodayViewModel, modifier: Modifier = Modifier) {
                             val result = scores[date]
                             val colour = result?.colour ?: DayColour.GREY
                             Box(
-                                Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(colour.color().copy(alpha = if (result == null) 0.35f else 1f))
+                                Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(colour.color())
                                     .clickable { openDay = date },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(date.dayOfMonth.toString(), style = MaterialTheme.typography.bodyMedium, color = Color.White)
-                                    result?.score?.let { Text(it.toString(), style = MaterialTheme.typography.titleMedium, color = Color.White) }
+                                    Text(date.dayOfMonth.toString(), style = MaterialTheme.typography.bodyMedium, color = AppColors.Text)
+                                    result?.score?.let { Text(it.toString(), style = MaterialTheme.typography.titleMedium, color = AppColors.Text) }
                                 }
                             }
                         }

@@ -1,5 +1,6 @@
 package app.riderhealth.core.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,7 +37,7 @@ fun BigButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.fillMaxWidth().heightIn(min = 60.dp),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(50),
     ) { Text(text, style = MaterialTheme.typography.labelLarge) }
 }
 
@@ -46,7 +47,7 @@ fun BigOutlinedButton(text: String, onClick: () -> Unit, modifier: Modifier = Mo
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().heightIn(min = 60.dp),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(50),
     ) { Text(text, style = MaterialTheme.typography.labelLarge) }
 }
 
@@ -68,7 +69,8 @@ fun InfoCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) { Column(Modifier.padding(18.dp)) { content() } }
 }
 

@@ -16,6 +16,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
 
 /** The real app, with a test version of the background-reminder system. */
 class TestApp : RiderHealthApp() {
@@ -31,6 +33,7 @@ class TestApp : RiderHealthApp() {
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestApp::class, qualifiers = "w411dp-h891dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AppFlowTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
@@ -42,10 +45,23 @@ class AppFlowTest {
     private fun typeInPage(label: String, value: String) = rule.onNodeWithText(label).performScrollTo().performTextInput(value)
     private fun tap(text: String) = rule.onNodeWithText(text).performClick()
 
+    /** Saves a picture of the screen to app/build/screens, for checking the look by eye. */
+    private fun snap(name: String) {
+        rule.waitForIdle()
+        val dir = File("build/screens").apply { mkdirs() }
+        File(dir, "$name.png").outputStream().use {
+            val v = rule.activity.window.decorView
+            val bmp = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888)
+            v.draw(android.graphics.Canvas(bmp))
+            bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
     @Test
     fun setupThenLogFoodAndDrink() {
         // Step 1: language
         waitFor("Choose your language")
+        snap("1-language")
         tap("Next")
         // Step 2: about you
         typeInPage("Age (years)", "30")
@@ -64,10 +80,12 @@ class AppFlowTest {
         tap("Skip")
         // Step 7: targets. 30-year-old man, 70 kg, 175 cm, rider: 1648.75 × 1.6 = 2638 → 2506 to 2770 kcal.
         waitFor("Calories: about 2506 to 2770 kcal")
+        snap("7-targets")
         tap("Start using the app")
 
         // Today screen
         waitFor("Nothing logged yet today")
+        snap("today-empty")
         tap("Log food")
 
         // Search and log a chicken biryani
@@ -78,6 +96,7 @@ class AppFlowTest {
         waitFor("How much did you have?")
         tap("Add")
         waitFor("kcal left for today")
+        snap("food-feedback")
         tap("OK")
 
         // Log a glass of water
@@ -85,17 +104,21 @@ class AppFlowTest {
         waitFor("Log a drink")
         rule.onNodeWithText("250 ml", substring = true).performClick()
         waitFor("Today's drinks")
+        snap("drinks")
 
         // Back to Today: the meal is listed and a score shows
         tap("Today")
         waitFor("Chicken biryani")
         waitFor("Score so far")
+        snap("today")
 
         // Calendar and profile open
         tap("Calendar")
         waitFor("80 and up")
+        snap("calendar")
         tap("Profile")
         waitFor("Your profile")
+        snap("profile")
         rule.onNode(hasText("BMI: 22.9")).performScrollTo().assertIsDisplayed()
     }
 }
