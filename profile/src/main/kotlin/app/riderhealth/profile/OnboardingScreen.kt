@@ -31,20 +31,18 @@ fun OnboardingScreen(vm: ProfileViewModel, onDone: () -> Unit, modifier: Modifie
     var step by rememberSaveable { mutableIntStateOf(0) }
     Column(modifier.fillMaxSize().padding(20.dp)) {
         LinearProgressIndicator(progress = { (step + 1f) / STEPS }, modifier = Modifier.padding(bottom = 8.dp))
-        Text(stringResource(R.string.step_of, step + 1, STEPS), style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(12.dp))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            val (title, body) = when (step) {
-                0 -> R.string.language_title to R.string.welcome_body
-                1 -> R.string.about_title to R.string.about_body
-                2 -> R.string.work_title to null
-                3 -> R.string.food_title to null
-                4 -> R.string.contacts_title to R.string.contacts_body
-                5 -> R.string.health_title to R.string.health_body
-                else -> R.string.done_title to R.string.done_body
+            val title = when (step) {
+                0 -> R.string.language_title
+                1 -> R.string.about_title
+                2 -> R.string.work_title
+                3 -> R.string.food_title
+                4 -> R.string.contacts_title
+                5 -> R.string.health_title
+                else -> R.string.done_title
             }
             Text(stringResource(title), style = MaterialTheme.typography.headlineLarge)
-            body?.let { Spacer(Modifier.height(8.dp)); Text(stringResource(it), style = MaterialTheme.typography.bodyLarge) }
             Spacer(Modifier.height(16.dp))
             when (step) {
                 0 -> LanguageSection(vm)

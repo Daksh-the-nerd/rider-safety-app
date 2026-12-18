@@ -6,6 +6,9 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import app.riderhealth.core.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
@@ -58,15 +61,35 @@ private val OptionB = lightColorScheme(
     outlineVariant = AppColors.Border,
 )
 
+/** Nunito: the rounded, friendly font from the Option B mock-ups. Bundled, so it works offline. */
+val Nunito = FontFamily(
+    Font(R.font.nunito_regular, FontWeight.Normal),
+    Font(R.font.nunito_medium, FontWeight.Medium),
+    Font(R.font.nunito_semibold, FontWeight.SemiBold),
+    Font(R.font.nunito_bold, FontWeight.Bold),
+    Font(R.font.nunito_extrabold, FontWeight.ExtraBold),
+)
+
+private fun style(size: Int, weight: FontWeight, line: Int) =
+    TextStyle(fontFamily = Nunito, fontSize = size.sp, fontWeight = weight, lineHeight = line.sp)
+
 /** Large, readable text: people use this outdoors, in sun, often in a second language. */
 private val AppTypography = Typography(
-    headlineLarge = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, lineHeight = 36.sp),
-    headlineMedium = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp),
-    titleLarge = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp),
-    titleMedium = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold, lineHeight = 24.sp),
-    bodyLarge = TextStyle(fontSize = 18.sp, lineHeight = 26.sp),
-    bodyMedium = TextStyle(fontSize = 16.sp, lineHeight = 22.sp),
-    labelLarge = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold),
+    displayLarge = style(44, FontWeight.ExtraBold, 50),
+    displayMedium = style(38, FontWeight.ExtraBold, 44),
+    displaySmall = style(34, FontWeight.ExtraBold, 40),
+    headlineLarge = style(30, FontWeight.ExtraBold, 36),
+    headlineMedium = style(26, FontWeight.ExtraBold, 32),
+    headlineSmall = style(22, FontWeight.ExtraBold, 28),
+    titleLarge = style(21, FontWeight.ExtraBold, 27),
+    titleMedium = style(18, FontWeight.Bold, 24),
+    titleSmall = style(16, FontWeight.Bold, 22),
+    bodyLarge = style(18, FontWeight.SemiBold, 26),
+    bodyMedium = style(16, FontWeight.SemiBold, 22),
+    bodySmall = style(14, FontWeight.SemiBold, 20),
+    labelLarge = style(18, FontWeight.ExtraBold, 24),
+    labelMedium = style(14, FontWeight.Bold, 18),
+    labelSmall = style(13, FontWeight.Bold, 16),
 )
 
 /** The app always uses Option B, also when the phone is in dark mode. */

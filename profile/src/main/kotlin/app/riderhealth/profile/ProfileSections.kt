@@ -35,8 +35,6 @@ fun LanguageSection(vm: ProfileViewModel) {
         selected = vm.language,
         onSelect = { vm.language = it },
     )
-    Spacer(Modifier.height(8.dp))
-    Text(stringResource(R.string.language_note), style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable
@@ -77,10 +75,6 @@ fun WorkSection(vm: ProfileViewModel) {
         selected = vm.work,
         onSelect = { vm.work = it },
     )
-    if (vm.work == WorkType.DELIVERY_RIDER) {
-        Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.work_rider_note), style = MaterialTheme.typography.bodyMedium)
-    }
 }
 
 @Composable
@@ -154,7 +148,5 @@ fun TargetsSummary(vm: ProfileViewModel) {
         Text(stringResource(R.string.target_calories, t.calories.low.roundToInt(), t.calories.high.roundToInt()), style = MaterialTheme.typography.bodyLarge)
         Text(stringResource(R.string.target_protein, t.proteinG.low.roundToInt(), t.proteinG.high.roundToInt()), style = MaterialTheme.typography.bodyLarge)
         Text(stringResource(R.string.target_water, t.waterMl.low / 1000, t.waterMl.high / 1000), style = MaterialTheme.typography.bodyLarge)
-        Spacer(Modifier.height(4.dp))
-        Text(stringResource(R.string.targets_placeholder_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

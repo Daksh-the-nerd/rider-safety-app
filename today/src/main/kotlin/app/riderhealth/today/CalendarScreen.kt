@@ -148,7 +148,6 @@ private fun DayDetailDialog(vm: TodayViewModel, date: LocalDate, onClose: () -> 
                             Text(part.earned?.let { stringResource(R.string.part_points, it.roundToInt(), part.max) } ?: stringResource(R.string.not_measured))
                         }
                     }
-                    Text(stringResource(R.string.not_measured_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (meals.isNotEmpty()) {
                     Text(stringResource(R.string.food_heading), style = MaterialTheme.typography.titleMedium)

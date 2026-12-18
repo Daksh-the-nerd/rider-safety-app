@@ -79,10 +79,6 @@ fun TodayScreen(vm: TodayViewModel, onLogFood: () -> Unit, onLogDrink: () -> Uni
                     Text(stringResource(R.string.score_so_far, it), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                 }
             }
-            Text(
-                stringResource(R.string.targets_note), style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp),
-            )
         }
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

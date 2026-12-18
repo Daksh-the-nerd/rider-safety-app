@@ -106,12 +106,7 @@ fun LogFoodScreen(vm: NutritionViewModel, modifier: Modifier = Modifier) {
             item {
                 Spacer(Modifier.height(8.dp))
                 BigOutlinedButton(stringResource(R.string.add_own_food), onClick = { addingOwn = true })
-                Text(
-                    stringResource(R.string.approx_note),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 12.dp),
-                )
+                Spacer(Modifier.height(12.dp))
             }
         }
     }

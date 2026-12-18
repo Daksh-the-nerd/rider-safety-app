@@ -84,7 +84,7 @@ class AppFlowTest {
         tap("Start using the app")
 
         // Today screen
-        waitFor("Nothing logged yet today")
+        waitFor("Nothing logged yet")
         snap("today-empty")
         tap("Log food")
 
@@ -95,7 +95,7 @@ class AppFlowTest {
         tap("Chicken biryani")
         waitFor("How much did you have?")
         tap("Add")
-        waitFor("kcal left for today")
+        waitFor("kcal left")
         snap("food-feedback")
         tap("OK")
 

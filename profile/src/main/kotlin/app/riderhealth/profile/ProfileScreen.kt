@@ -35,7 +35,6 @@ fun ProfileScreen(vm: ProfileViewModel, weightUpdatedAt: Long, modifier: Modifie
         SectionTitle(stringResource(R.string.about_title)); AboutSection(vm)
         vm.bodyProfile()?.let {
             Text(stringResource(R.string.bmi, it.bmi), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.bmi_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         SectionTitle(stringResource(R.string.done_body)); TargetsSummary(vm)
         SectionTitle(stringResource(R.string.work_title)); WorkSection(vm)

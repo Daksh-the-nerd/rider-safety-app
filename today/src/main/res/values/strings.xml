@@ -13,13 +13,12 @@
     <string name="log_food">Log food</string>
     <string name="log_drink">Log a drink</string>
     <string name="meals_today">Today\'s food</string>
-    <string name="nothing_yet">Nothing logged yet today. Tap Log food to add your first meal.</string>
+    <string name="nothing_yet">Nothing logged yet</string>
     <string name="portions_x">%1$s × %2$s · %3$d kcal</string>
     <string name="change_portions">Change amount</string>
     <string name="delete">Delete</string>
     <string name="score_so_far">Score so far: %1$d</string>
     <string name="score_title">Daily score</string>
-    <string name="targets_note">Targets are starting estimates until a dietitian checks them.</string>
 
     <string name="calendar">Calendar</string>
     <string name="prev_month">Previous month</string>
@@ -36,7 +35,6 @@
     <string name="part_breaks">Breaks taken</string>
     <string name="part_points">%1$d of %2$d</string>
     <string name="not_measured">Not measured yet</string>
-    <string name="not_measured_note">Effort and breaks are measured once the band is connected. Until then the score only counts food and drinks.</string>
     <string name="drinks">Drinks</string>
     <string name="food_heading">Food</string>
     <string name="close">Close</string>
