@@ -24,7 +24,7 @@ class ProfileRepository(private val db: AppDatabase) {
 
     suspend fun saveContacts(contacts: List<Pair<String, String>>) =
         dao.replaceContacts(
-            contacts.filter { it.first.isNotBlank() && it.second.isNotBlank() }.take(3)
+            contacts.filter { it.first.isNotBlank() && it.second.isNotBlank() }.take(2)
                 .mapIndexed { i, (name, phone) -> EmergencyContactEntity(name = name.trim(), phone = phone.trim(), position = i) },
         )
 }

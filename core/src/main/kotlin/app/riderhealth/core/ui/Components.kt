@@ -2,6 +2,16 @@ package app.riderhealth.core.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +29,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -98,18 +107,30 @@ fun ProgressRow(label: String, valueText: String, fraction: Float, color: Color)
     }
 }
 
+/** A rounded pill that can be ticked, as in the Option B mock-ups. */
+@Composable
+fun Pill(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        modifier.heightIn(min = 54.dp).clip(RoundedCornerShape(50))
+            .border(2.dp, if (selected) c.primary else c.outlineVariant, RoundedCornerShape(50))
+            .background(if (selected) c.primaryContainer else c.surface)
+            .selectable(selected = selected, onClick = onClick, role = Role.Checkbox)
+            .padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+    ) {
+        if (selected) Icon(Icons.Rounded.Check, null, tint = c.primary, modifier = Modifier.size(18.dp))
+        Text(text, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold), color = c.onSurface)
+    }
+}
+
 /** A row of choices where several can be picked. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun <T> MultiChoice(options: List<Pair<T, String>>, selected: Set<T>, onToggle: (T) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach { (value, label) ->
-            FilterChip(
-                selected = value in selected,
-                onClick = { onToggle(value) },
-                label = { Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 10.dp)) },
-            )
-        }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        options.forEach { (value, label) -> Pill(label, value in selected, { onToggle(value) }) }
     }
 }
 
@@ -117,13 +138,34 @@ fun <T> MultiChoice(options: List<Pair<T, String>>, selected: Set<T>, onToggle: 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun <T> SingleChoice(options: List<Pair<T, String>>, selected: T?, onSelect: (T) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach { (value, label) ->
-            FilterChip(
-                selected = value == selected,
-                onClick = { onSelect(value) },
-                label = { Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 10.dp)) },
-            )
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        options.forEach { (value, label) -> Pill(label, value == selected, { onSelect(value) }) }
+    }
+}
+
+/** A big card choice with an icon and a round tick, for one-of-a-few questions. */
+@Composable
+fun ChoiceCard(text: String, icon: ImageVector, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        modifier.fillMaxWidth().heightIn(min = 88.dp).clip(RoundedCornerShape(24.dp))
+            .border(2.dp, if (selected) c.primary else c.outlineVariant, RoundedCornerShape(24.dp))
+            .background(if (selected) c.primaryContainer else c.surface)
+            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Box(Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(c.background), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = c.primary, modifier = Modifier.size(26.dp))
+        }
+        Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        if (selected) {
+            Box(Modifier.size(28.dp).clip(CircleShape).background(c.primary), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Check, null, tint = c.onPrimary, modifier = Modifier.size(18.dp))
+            }
+        } else {
+            Box(Modifier.size(28.dp).border(2.dp, c.outlineVariant, CircleShape))
         }
     }
 }

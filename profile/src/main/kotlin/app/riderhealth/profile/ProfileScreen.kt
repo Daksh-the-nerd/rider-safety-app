@@ -38,7 +38,8 @@ fun ProfileScreen(vm: ProfileViewModel, weightUpdatedAt: Long, modifier: Modifie
         }
         SectionTitle(stringResource(R.string.done_body)); TargetsSummary(vm)
         SectionTitle(stringResource(R.string.work_title)); WorkSection(vm)
-        SectionTitle(stringResource(R.string.food_title)); FoodPrefsSection(vm)
+        SectionTitle(stringResource(R.string.food_title)); DietChoices(vm)
+        SectionTitle(stringResource(R.string.allergies)); AllergyChoices(vm)
         SectionTitle(stringResource(R.string.contacts_title)); ContactsSection(vm)
         SectionTitle(stringResource(R.string.health_title)); HealthSection(vm)
         SectionTitle(stringResource(R.string.language_title)); LanguageSection(vm)

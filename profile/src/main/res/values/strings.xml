@@ -1,43 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="next">Next</string>
-    <string name="back">Back</string>
     <string name="skip">Skip</string>
     <string name="save">Save</string>
     <string name="saved">Saved</string>
-
-    <string name="welcome_title">Welcome</string>
     <string name="language_title">Choose your language</string>
 
     <string name="about_title">About you</string>
-    <string name="name_optional">Your name (optional)</string>
-    <string name="age">Age (years)</string>
+    <string name="age">Age</string>
     <string name="sex">Sex</string>
     <string name="male">Male</string>
     <string name="female">Female</string>
     <string name="height">Height (cm)</string>
     <string name="weight">Weight (kg)</string>
-    <string name="error_age">Enter an age between 13 and 100</string>
-    <string name="error_height">Enter a height between 120 and 230 cm</string>
-    <string name="error_weight">Enter a weight between 30 and 250 kg</string>
 
-    <string name="work_title">What work do you do?</string>
-    <string name="work_rider">Delivery rider (motorbike)</string>
+    <string name="work_title">Your work</string>
+    <string name="work_rider">Delivery rider</string>
     <string name="work_outdoor">Other outdoor work</string>
-    <string name="work_indoor">Indoor work</string>
-    <string name="work_other">Something else</string>
 
-    <string name="food_title">How do you eat?</string>
-    <string name="diets">Choose any that apply</string>
+    <string name="food_title">Your food</string>
     <string name="diet_halal">Halal</string>
     <string name="diet_vegetarian">Vegetarian</string>
     <string name="diet_vegan">Vegan</string>
     <string name="diet_jain">Jain</string>
     <string name="diet_no_beef">No beef</string>
     <string name="diet_no_pork">No pork</string>
-    <string name="allergies">Allergies or foods to avoid</string>
-    <string name="allergen_gluten">Gluten (wheat)</string>
-    <string name="allergen_dairy">Milk and dairy</string>
+    <string name="allergies">Allergies</string>
+    <string name="allergen_gluten">Gluten</string>
+    <string name="allergen_dairy">Milk</string>
     <string name="allergen_egg">Egg</string>
     <string name="allergen_peanut">Peanuts</string>
     <string name="allergen_tree_nut">Tree nuts</string>
@@ -51,19 +40,28 @@
     <string name="contact_phone">Phone number</string>
     <string name="contact_n">Contact %1$d</string>
 
-    <string name="health_title">Health details (optional)</string>
-    <string name="conditions">Medical conditions</string>
-    <string name="medicines">Medicines you take regularly</string>
-    <string name="past_heat">Fainted or heat illness before</string>
-
-    <string name="done_title">You\'re all set</string>
+    <string name="health_title">Your health</string>
+    <string name="medicines">Medicines</string>
+    <string name="past_heat">Fainted in heat</string>
     <string name="done_body">Your targets</string>
     <string name="target_calories">Calories: about %1$d to %2$d kcal</string>
     <string name="target_protein">Protein: about %1$d to %2$d g</string>
     <string name="target_water">Water: about %1$.1f to %2$.1f litres</string>
-    <string name="start_using">Start using the app</string>
 
     <string name="profile_title">Your profile</string>
     <string name="bmi">BMI: %1$.1f</string>
     <string name="weight_reminder">Is your weight still right?</string>
+    <string name="start">Start</string>
+    <string name="continue_">Continue</string>
+    <string name="age_title">Your age</string>
+    <string name="sex_title">Your sex</string>
+    <string name="height_title">Your height</string>
+    <string name="weight_title">Your weight</string>
+    <string name="years">years</string>
+    <string name="none">None</string>
+    <string name="thank_you">Thank you!</string>
+    <string name="cond_diabetes">Diabetes</string>
+    <string name="cond_high_bp">High blood pressure</string>
+    <string name="cond_heart">Heart problem</string>
+    <string name="cond_asthma">Asthma</string>
 </resources>

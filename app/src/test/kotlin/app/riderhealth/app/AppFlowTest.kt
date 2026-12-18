@@ -6,6 +6,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -59,29 +61,56 @@ class AppFlowTest {
 
     @Test
     fun setupThenLogFoodAndDrink() {
-        // Step 1: language
+        // 1 Language
         waitFor("Choose your language")
-        snap("1-language")
-        tap("Next")
-        // Step 2: about you
-        typeInPage("Age (years)", "30")
-        tapInPage("Male")
-        typeInPage("Height (cm)", "175")
-        typeInPage("Weight (kg)", "70")
-        tap("Next")
-        // Step 3: work
-        tapInPage("Delivery rider (motorbike)")
-        tap("Next")
-        // Step 4: food
-        tapInPage("Halal")
-        tap("Next")
-        // Steps 5 and 6: skip contacts and health details
+        snap("o01-language")
+        tap("Start")
+        // 2 Age: tap the number to type it
+        waitFor("Your age")
+        snap("o02-age")
+        rule.onNodeWithContentDescription("Your age").performClick()
+        rule.onNode(hasSetTextAction()).performTextReplacement("30")
+        snap("o02b-age-typing")
+        tap("Continue")
+        // 3 Sex
+        waitFor("Your sex")
+        tap("Male")
+        snap("o03-sex")
+        tap("Continue")
+        // 4 Height, typed
+        waitFor("Your height")
+        snap("o04-height")
+        rule.onNodeWithContentDescription("Your height").performClick()
+        rule.onNode(hasSetTextAction()).performTextReplacement("175")
+        tap("Continue")
+        // 5 Weight: the starting 70 kg is kept
+        waitFor("Your weight")
+        snap("o05-weight")
+        tap("Continue")
+        // 6 Work
+        waitFor("Your work")
+        tap("Delivery rider")
+        snap("o06-work")
+        tap("Continue")
+        // 7 Food and 8 allergies
+        waitFor("Your food")
+        tap("Halal")
+        snap("o07-food")
+        tap("Continue")
+        waitFor("Allergies")
+        snap("o08-allergies")
+        tap("Continue")
+        // 9 Contacts and 10 health: skipped
+        waitFor("Emergency contacts")
+        snap("o09-contacts")
         tap("Skip")
+        waitFor("Your health")
+        snap("o10-health")
         tap("Skip")
-        // Step 7: targets. 30-year-old man, 70 kg, 175 cm, rider: 1648.75 × 1.6 = 2638 → 2506 to 2770 kcal.
-        waitFor("Calories: about 2506 to 2770 kcal")
-        snap("7-targets")
-        tap("Start using the app")
+        // 11 Thank you
+        waitFor("Thank you!")
+        snap("o11-thanks")
+        tap("Start")
 
         // Today screen
         waitFor("Nothing logged yet")
@@ -120,5 +149,7 @@ class AppFlowTest {
         waitFor("Your profile")
         snap("profile")
         rule.onNode(hasText("BMI: 22.9")).performScrollTo().assertIsDisplayed()
+        // 30-year-old man, 70 kg, 175 cm, rider: 1648.75 × 1.6 = 2638 → 2506 to 2770 kcal.
+        rule.onNode(hasText("Calories: about 2506 to 2770 kcal")).performScrollTo().assertIsDisplayed()
     }
 }

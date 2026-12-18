@@ -31,7 +31,7 @@ class ProfileViewModel(private val repo: ProfileRepository) : ViewModel() {
     var work by mutableStateOf<WorkType?>(null)
     var diets by mutableStateOf<Set<Diet>>(emptySet())
     var allergens by mutableStateOf<Set<Allergen>>(emptySet())
-    var contacts by mutableStateOf(List(3) { "" to "" })
+    var contacts by mutableStateOf(List(2) { "" to "" })
     var conditions by mutableStateOf("")
     var medicines by mutableStateOf("")
     var pastHeatIllness by mutableStateOf(false)
@@ -49,7 +49,7 @@ class ProfileViewModel(private val repo: ProfileRepository) : ViewModel() {
                 conditions = p.conditions; medicines = p.medicines; pastHeatIllness = p.pastHeatIllness
             }
             val saved = repo.contacts.first()
-            contacts = List(3) { i -> saved.getOrNull(i)?.let { it.name to it.phone } ?: ("" to "") }
+            contacts = List(2) { i -> saved.getOrNull(i)?.let { it.name to it.phone } ?: ("" to "") }
             loaded = true
         }
     }
@@ -87,7 +87,35 @@ class ProfileViewModel(private val repo: ProfileRepository) : ViewModel() {
         }
     }
 
+    /** Sensible starting numbers for the wheels, so nobody starts from zero. */
+    fun fillDefaults() {
+        if (age.isEmpty()) age = "25"
+        if (height.isEmpty()) height = "170"
+        if (weight.isEmpty()) weight = "70"
+    }
+
+    /** Health conditions are saved as a short list of codes, for example "DIABETES,ASTHMA". */
+    fun healthItems(): Set<HealthItem> =
+        conditions.split(',').mapNotNull { code -> HealthItem.entries.find { it.name == code.trim() } }.toSet() +
+            (if (pastHeatIllness) setOf(HealthItem.FAINTED_IN_HEAT) else emptySet())
+
+    fun toggleHealth(item: HealthItem) {
+        val now = healthItems().let { if (item in it) it - item else it + item }
+        pastHeatIllness = HealthItem.FAINTED_IN_HEAT in now
+        conditions = (now - HealthItem.FAINTED_IN_HEAT).joinToString(",") { it.name }
+    }
+
+    fun clearHealth() { conditions = ""; pastHeatIllness = false }
+
     fun setContact(i: Int, name: String? = null, phone: String? = null) {
         contacts = contacts.mapIndexed { j, c -> if (j == i) (name ?: c.first) to (phone ?: c.second) else c }
     }
+}
+
+enum class HealthItem(val label: Int) {
+    DIABETES(R.string.cond_diabetes),
+    HIGH_BLOOD_PRESSURE(R.string.cond_high_bp),
+    HEART_PROBLEM(R.string.cond_heart),
+    ASTHMA(R.string.cond_asthma),
+    FAINTED_IN_HEAT(R.string.past_heat),
 }
