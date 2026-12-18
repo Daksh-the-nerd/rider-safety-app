@@ -43,11 +43,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.Coffee
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.WaterDrop
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -99,11 +99,13 @@ fun TodayScreen(
             GoalRing(stringResource(R.string.water), goals?.water, AppColors.Water)
             GoalRing(stringResource(R.string.t2_breaks), goals?.breaks, c.primary)
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(18.dp))
+        Text(stringResource(R.string.meals_today), style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp))
+        Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            QuickTile(stringResource(R.string.water), Icons.Outlined.WaterDrop, AppColors.Water, Modifier.weight(1f), onWater)
-            QuickTile(stringResource(R.string.t2_chai), Icons.Outlined.Coffee, Color(0xFF8A5A2B), Modifier.weight(1f), onChai)
-            QuickTile(stringResource(R.string.t2_meal), Icons.Outlined.Restaurant, c.primary, Modifier.weight(1f), onMeal)
+            QuickTile(stringResource(R.string.t2_add_water), Icons.Outlined.WaterDrop, AppColors.Water, Modifier.weight(1f), onWater)
+            QuickTile(stringResource(R.string.t2_add_chai), Icons.Outlined.Coffee, Color(0xFF8A5A2B), Modifier.weight(1f), onChai)
+            QuickTile(stringResource(R.string.t2_add_meal), Icons.Outlined.Restaurant, c.primary, Modifier.weight(1f), onMeal)
         }
         if (usual.isNotEmpty()) {
             Spacer(Modifier.height(18.dp))
@@ -115,16 +117,18 @@ fun TodayScreen(
                         .border(2.dp, c.outlineVariant, RoundedCornerShape(26.dp)).clickable { onUsual(f) }.padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Icon(Icons.Rounded.Add, null, tint = c.primary, modifier = Modifier.size(20.dp))
                     Text(f.name, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     Text("${f.kcal.roundToInt()} kcal", style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
+                    Box(Modifier.height(34.dp).clip(RoundedCornerShape(17.dp)).background(c.primary).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                        Text(stringResource(R.string.t2_add), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold), color = c.onPrimary)
+                    }
                 }
             }
         }
         Spacer(Modifier.height(8.dp))
         EffortStrip(effort)
         if (tired) { Spacer(Modifier.height(12.dp)); TiredCard(name) }
-        SectionTitle(stringResource(R.string.meals_today))
+        SectionTitle(stringResource(R.string.t2_eaten))
         if (meals.isEmpty()) {
             Text(stringResource(R.string.nothing_yet), style = MaterialTheme.typography.bodyLarge)
         } else {
@@ -171,10 +175,7 @@ private fun QuickTile(label: String, icon: ImageVector, colour: Color, modifier:
         modifier.height(96.dp).clip(RoundedCornerShape(24.dp)).background(colour).clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.Add, null, tint = Color.White, modifier = Modifier.size(18.dp))
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(30.dp))
-        }
+        Icon(icon, null, tint = Color.White, modifier = Modifier.size(30.dp))
         Text(label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), color = Color.White)
     }
 }

@@ -20,6 +20,11 @@ import app.riderhealth.engine.Effort
 import app.riderhealth.engine.EffortNow
 import app.riderhealth.engine.HealthSettings
 import app.riderhealth.engine.HeatIndex
+import app.riderhealth.engine.HeartRate
+import app.riderhealth.engine.Sex
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -35,6 +40,9 @@ import java.time.LocalDate
 import kotlin.math.roundToInt
 
 enum class BandSource { NONE, PRETEND }
+
+/** What the band has added up today. */
+data class BandToday(val wornMinutes: Int, val kcalBurned: Int)
 
 /** A break the rider is on now. */
 data class OnBreak(val startMs: Long, val lengthMinutes: Int)
@@ -68,6 +76,22 @@ class HealthMonitor(
     val onBreak: StateFlow<OnBreak?> = _onBreak.asStateFlow()
     private val _battery = MutableStateFlow<Int?>(null)
     val battery: StateFlow<Int?> = _battery.asStateFlow()
+    /** Steps counted today (from wrist movement). */
+    private val _steps = MutableStateFlow(0)
+    val steps: StateFlow<Int> = _steps.asStateFlow()
+    /** Bluetooth signal strength in dBm (closer to 0 is stronger). */
+    private val _signal = MutableStateFlow<Int?>(null)
+    val signal: StateFlow<Int?> = _signal.asStateFlow()
+
+    /** Time worn and calories burned today, from the stored minutes. */
+    val today: StateFlow<BandToday> = combine(healthRepo.minutesOn(DateKeys.today()), profileRepo.profile) { ms, p ->
+        val worn = ms.filter { it.worn && it.heartRate != null }
+        val kcal = if (p == null) 0.0 else worn.sumOf {
+            HeartRate.kcalPerMinute(it.heartRate!!, p.ageYears, p.weightKg, runCatching { Sex.valueOf(p.sex) }.getOrDefault(Sex.MALE))
+        }
+        BandToday(worn.size, kcal.roundToInt())
+    }.stateIn(scope, SharingStarted.Eagerly, BandToday(0, 0))
+
     /** Times "I have stopped" was tapped on a heat alert (for the Cool head badge). */
     val heatStops = MutableStateFlow(prefs.getInt(KEY_HEAT_STOPS, 0))
 
@@ -103,6 +127,7 @@ class HealthMonitor(
         notice.value = null
         _source.value = src
         _battery.value = 76
+        _steps.value = if (src == BandSource.PRETEND) 2140 else 0
         job = scope.launch {
             val profile = profileRepo.profile.first { it != null }!!
             val age = profile.ageYears
@@ -119,6 +144,8 @@ class HealthMonitor(
         _source.value = BandSource.NONE
         _latest.value = null
         _battery.value = null
+        _signal.value = null
+        _steps.value = 0
         _alert.value = null
         _effort.value = EffortNow(app.riderhealth.engine.EffortLevel.NO_BAND, 0.0, null, null)
     }
@@ -135,8 +162,16 @@ class HealthMonitor(
 
     @Volatile private var weatherHeatIndex: Double? = null
 
+    private var stepCarry = 0.0
     private suspend fun onSample(x: BandSample, age: Int) {
         _latest.value = x
+        // Pretend band: steps from a cadence that fits the scenario, and a signal that wobbles a little.
+        if (_source.value == BandSource.PRETEND) {
+            val perMinute = when (scenario.value) { Scenario.NORMAL -> 40.0; Scenario.HOT -> 30.0; Scenario.EXHAUSTED -> 60.0; Scenario.BAND_OFF -> 0.0 }
+            stepCarry += perMinute / 60
+            if (stepCarry >= 1) { _steps.value += stepCarry.toInt(); stepCarry -= stepCarry.toInt() }
+            _signal.value = -58 - ((x.timeMs / 1000) % 7).toInt()
+        }
         val hi = heatIndexNow
         val resting = restingHr()
         _effort.value = Effort.now(x, age, resting, hi, settings)

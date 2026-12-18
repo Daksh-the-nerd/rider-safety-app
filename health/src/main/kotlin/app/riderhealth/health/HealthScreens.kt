@@ -21,6 +21,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.outlined.BatteryStd
+import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
+import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material.icons.outlined.SignalCellularAlt
+import androidx.compose.material.icons.outlined.Speed
+import kotlin.math.roundToInt
 import androidx.compose.material.icons.outlined.BeachAccess
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Schedule
@@ -74,6 +80,10 @@ fun BandScreen(monitor: HealthMonitor, name: String, modifier: Modifier = Modifi
     val battery by monitor.battery.collectAsState()
     val scenario by monitor.scenario.collectAsState()
     val notice by monitor.notice.collectAsState()
+    val effort by monitor.effort.collectAsState()
+    val steps by monitor.steps.collectAsState()
+    val signal by monitor.signal.collectAsState()
+    val today by monitor.today.collectAsState()
     val c = MaterialTheme.colorScheme
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp)) {
         Text(stringResource(R.string.hl_band_title, name), style = MaterialTheme.typography.displaySmall)
@@ -107,7 +117,25 @@ fun BandScreen(monitor: HealthMonitor, name: String, modifier: Modifier = Modifi
                 val worn = latest?.worn == true
                 StatusRow(Icons.Rounded.Check, stringResource(R.string.hl_on_wrist), stringResource(if (worn) R.string.hl_yes else R.string.hl_no), if (worn) HealthColors.Green else c.error)
                 StatusRow(Icons.Outlined.BatteryStd, stringResource(R.string.hl_battery), battery?.let { "$it%" } ?: "—")
-                StatusRow(Icons.Outlined.FavoriteBorder, stringResource(R.string.hl_heart_rate), latest?.heartRate?.let { "$it bpm" } ?: "—")
+            }
+            Spacer(Modifier.height(20.dp))
+            Text(stringResource(R.string.hl_live), style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(12.dp))
+            val worn = latest?.worn == true
+            val tiles = listOf(
+                Reading(Icons.Outlined.FavoriteBorder, HealthColors.Red, latest?.heartRate?.toString() ?: "—", "bpm", stringResource(R.string.hl_heart_rate)),
+                Reading(Icons.Outlined.Insights, HealthColors.Blue, latest?.hrvMs?.roundToInt()?.toString() ?: "—", "ms", stringResource(R.string.hl_recovery)),
+                Reading(Icons.Outlined.Thermostat, HealthColors.Orange, latest?.skinTempC?.let { "%.1f".format(it) } ?: "—", "°C", stringResource(R.string.hl_skin_temp)),
+                Reading(Icons.Outlined.Speed, effort.level.color(), effort.level.label(), "", stringResource(R.string.hl_effort)),
+                Reading(Icons.AutoMirrored.Outlined.DirectionsWalk, c.primary, "%,d".format(steps), "", stringResource(R.string.hl_steps)),
+                Reading(Icons.Outlined.LocalFireDepartment, HealthColors.Orange, "%,d".format(today.kcalBurned), "kcal", stringResource(R.string.hl_kcal_burned)),
+                Reading(Icons.Outlined.Schedule, c.primary, "${today.wornMinutes / 60} h ${today.wornMinutes % 60} m", "", stringResource(R.string.hl_worn_today)),
+                Reading(Icons.Outlined.SignalCellularAlt, c.primary, signalWord(signal), "", stringResource(R.string.hl_signal)),
+            )
+            tiles.chunked(2).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 10.dp)) {
+                    row.forEach { ReadingTile(it, worn || it.icon == Icons.Outlined.SignalCellularAlt, Modifier.weight(1f)) }
+                }
             }
             Spacer(Modifier.height(22.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -129,6 +157,35 @@ fun BandScreen(monitor: HealthMonitor, name: String, modifier: Modifier = Modifi
             BigOutlinedButton(stringResource(R.string.hl_disconnect), onClick = { monitor.usePretendBand(false) })
         }
         Spacer(Modifier.height(16.dp))
+    }
+}
+
+private data class Reading(val icon: ImageVector, val tint: Color, val value: String, val unit: String, val label: String)
+
+@Composable
+private fun signalWord(dbm: Int?): String = when {
+    dbm == null -> "—"
+    dbm > -70 -> stringResource(R.string.hl_signal_strong)
+    dbm > -85 -> stringResource(R.string.hl_signal_ok)
+    else -> stringResource(R.string.hl_signal_weak)
+}
+
+/** One live reading from the band: icon, big value, unit, label. Greyed when the band is off the wrist. */
+@Composable
+private fun ReadingTile(r: Reading, live: Boolean, modifier: Modifier) {
+    val c = MaterialTheme.colorScheme
+    Column(
+        modifier.clip(RoundedCornerShape(22.dp)).background(c.surface).border(1.dp, c.outlineVariant, RoundedCornerShape(22.dp)).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(r.tint.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+            Icon(r.icon, null, tint = r.tint, modifier = Modifier.size(22.dp))
+        }
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(if (live) r.value else "—", style = MaterialTheme.typography.headlineSmall, maxLines = 1)
+            if (r.unit.isNotEmpty() && live) Text(" " + r.unit, style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant, modifier = Modifier.padding(bottom = 3.dp))
+        }
+        Text(r.label, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, maxLines = 1)
     }
 }
 

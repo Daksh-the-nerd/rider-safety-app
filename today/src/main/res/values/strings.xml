@@ -62,4 +62,9 @@
     <string name="b_cool_head">Cool head</string>
     <string name="b_meals_100">100 meals</string>
     <string name="b_rider_month">Rider of the month</string>
+    <string name="t2_add_water">Add water</string>
+    <string name="t2_add_chai">Add chai</string>
+    <string name="t2_add_meal">Add meal</string>
+    <string name="t2_add">Add</string>
+    <string name="t2_eaten">Eaten today</string>
 </resources>

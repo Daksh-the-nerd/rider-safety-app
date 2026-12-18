@@ -120,7 +120,7 @@ class AppFlowTest {
         waitFor("Hello, Ravi")
         snap("today-empty")
         // Food: search biryani, choose 1 plate, add
-        tap("Meal")
+        tap("Add meal")
         waitFor("Log food")
         waitFor("Popular")
         snap("food")
@@ -180,8 +180,11 @@ class AppFlowTest {
         snap("s2-band-off")
         tap("Use pretend band")
         waitFor("Polar Loop")
-        waitFor("bpm")
+        waitFor("Live from the band")
+        waitFor("Strong")
         snap("s2-band-on")
+        rule.onNodeWithText("Disconnect").performScrollTo()
+        snap("s2-band-on-2")
         // Today: effort line and the tiredness card from the pretend history
         tap("Today")
         waitFor("Ravi, take it easy today")

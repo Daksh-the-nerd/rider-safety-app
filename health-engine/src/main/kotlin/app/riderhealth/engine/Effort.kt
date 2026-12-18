@@ -22,6 +22,16 @@ object HeartRate {
     /** Estimated maximum heart rate (Tanaka, Monahan and Seals 2001): 208 − 0.7 × age. */
     fun max(ageYears: Int): Double = 208.0 - 0.7 * ageYears
 
+    /**
+     * Calories burned per minute from heart rate (Keytel and others, 2005). An estimate, to be confirmed.
+     * Never below resting burn of about 1 kcal a minute.
+     */
+    fun kcalPerMinute(heartRate: Int, ageYears: Int, weightKg: Double, sex: Sex): Double {
+        val kj = if (sex == Sex.MALE) -55.0969 + 0.6309 * heartRate + 0.1988 * weightKg + 0.2017 * ageYears
+        else -20.4022 + 0.4472 * heartRate - 0.1263 * weightKg + 0.074 * ageYears
+        return (kj / 4.184).coerceAtLeast(1.0)
+    }
+
     /** Share of heart-rate reserve in use: 0 at rest, 1 at maximum. */
     fun reserveShare(heartRate: Int, restingHr: Int, ageYears: Int): Double {
         val max = max(ageYears)
