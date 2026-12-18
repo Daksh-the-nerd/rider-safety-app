@@ -18,6 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import app.riderhealth.engine.AlertKind
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
@@ -141,15 +142,65 @@ class AppFlowTest {
         waitFor("Score so far")
         snap("today")
 
-        // Calendar and profile open
-        tap("Calendar")
-        waitFor("80 and up")
+        // Progress: calendar, then trends
+        tap("Progress")
+        waitFor("Calendar")
         snap("calendar")
+        // Profile
         tap("Profile")
         waitFor("Your profile")
-        snap("profile")
         rule.onNode(hasText("BMI: 22.9")).performScrollTo().assertIsDisplayed()
         // 30-year-old man, 70 kg, 175 cm, rider: 1648.75 × 1.6 = 2638 → 2506 to 2770 kcal.
         rule.onNode(hasText("Calories: about 2506 to 2770 kcal")).performScrollTo().assertIsDisplayed()
+        snap("profile")
+
+        // Stage 2. Band tab, not connected
+        tap("Band")
+        waitFor("Connect band")
+        snap("s2-band-off")
+        tap("Use pretend band")
+        waitFor("Polar Loop")
+        waitFor("bpm")
+        snap("s2-band-on")
+        // Today: effort ring, and the tiredness card from the pretend history
+        tap("Today")
+        waitFor("You may be tired today")
+        waitFor("Easy")
+        snap("s2-today")
+        // Progress with two weeks of pretend history
+        tap("Progress")
+        waitFor("Calendar")
+        waitFor("of 25")
+        snap("s2-calendar")
+        tap("Trends")
+        waitFor("Resting heart rate")
+        waitFor("bpm")
+        snap("s2-trends")
+        tap("Today")
+        // Heat alert, then the break it starts
+        val app = rule.activity.application as RiderHealthApp
+        rule.runOnUiThread { app.monitor.raiseForTest(AlertKind.HEAT) }
+        waitFor("I have stopped")
+        snap("s2-heat")
+        tap("I have stopped")
+        waitFor("On a break")
+        snap("s2-break")
+        tap("End break")
+        // Over-exhaustion alert
+        rule.runOnUiThread { app.monitor.raiseForTest(AlertKind.EXHAUSTION) }
+        waitFor("Start break")
+        snap("s2-exhaustion")
+        tap("Not now")
+        // Weekly pain check-in from the Today card
+        waitFor("Any pain this week?")
+        rule.onNodeWithText("Any pain this week?").performScrollTo().performClick()
+        waitFor("No pain")
+        tap("Back"); tap("Knees")
+        snap("s2-pain")
+        tap("Continue")
+        waitFor("Stretches")
+        snap("s2-stretches")
+        tap("Done")
+        waitFor("Hello")
     }
 }

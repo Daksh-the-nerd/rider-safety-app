@@ -38,21 +38,32 @@ import app.riderhealth.core.ui.ProgressRow
 import app.riderhealth.core.ui.SectionTitle
 import app.riderhealth.core.ui.SingleChoice
 import app.riderhealth.data.FoodLogEntity
+import app.riderhealth.engine.EffortNow
+import app.riderhealth.health.EffortCard
+import app.riderhealth.health.PainDueCard
+import app.riderhealth.health.TiredCard
 import kotlin.math.roundToInt
 
 /** The home screen: today's targets, what has been eaten and drunk, and the score so far. */
 @Composable
-fun TodayScreen(vm: TodayViewModel, onLogFood: () -> Unit, onLogDrink: () -> Unit, modifier: Modifier = Modifier) {
+fun TodayScreen(vm: TodayViewModel, effort: EffortNow, onLogFood: () -> Unit, onLogDrink: () -> Unit, onPainCheck: () -> Unit, modifier: Modifier = Modifier) {
     val profile by vm.profile.collectAsState()
     val targets by vm.targets.collectAsState()
     val summary by vm.summary.collectAsState()
     val meals by vm.meals.collectAsState()
     val score by vm.score.collectAsState()
     var editing by remember { mutableStateOf<FoodLogEntity?>(null) }
+    val todayHealth by vm.todayHealth.collectAsState()
+    val tired by vm.tired.collectAsState()
+    val painDue by vm.painDue.collectAsState()
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         val name = profile?.name.orEmpty()
         Text(if (name.isBlank()) stringResource(R.string.hello) else stringResource(R.string.hello_name, name), style = MaterialTheme.typography.headlineLarge)
+        Spacer(Modifier.height(16.dp))
+        EffortCard(effort, todayHealth?.breaksTaken ?: 0)
+        if (tired) { Spacer(Modifier.height(12.dp)); TiredCard() }
+        if (painDue) { Spacer(Modifier.height(12.dp)); PainDueCard(onPainCheck) }
         Spacer(Modifier.height(12.dp))
         targets?.let { t ->
             val n = summary.nutrients

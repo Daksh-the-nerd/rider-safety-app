@@ -1,19 +1,25 @@
 package app.riderhealth.data
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [ProfileEntity::class, EmergencyContactEntity::class, FoodEntity::class, FoodLogEntity::class, DrinkLogEntity::class],
-    version = 1,
+    entities = [
+        ProfileEntity::class, EmergencyContactEntity::class, FoodEntity::class, FoodLogEntity::class, DrinkLogEntity::class,
+        BandMinuteEntity::class, BreakEntity::class, PainCheckEntity::class,
+    ],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun profileDao(): ProfileDao
     abstract fun foodDao(): FoodDao
     abstract fun logDao(): LogDao
+    abstract fun healthDao(): HealthDao
 
     companion object {
         @Volatile private var instance: AppDatabase? = null

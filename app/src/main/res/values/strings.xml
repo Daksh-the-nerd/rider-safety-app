@@ -4,6 +4,9 @@
     <string name="tab_today">Today</string>
     <string name="tab_food">Food</string>
     <string name="tab_drinks">Drinks</string>
-    <string name="tab_calendar">Calendar</string>
+    <string name="tab_progress">Progress</string>
+    <string name="tab_band">Band</string>
+    <string name="calendar">Calendar</string>
+    <string name="trends">Trends</string>
     <string name="tab_profile">Profile</string>
 </resources>

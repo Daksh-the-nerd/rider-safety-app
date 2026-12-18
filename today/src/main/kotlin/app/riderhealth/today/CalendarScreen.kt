@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -38,8 +40,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.riderhealth.core.ui.AppColors
+import app.riderhealth.core.ui.InfoCard
+import app.riderhealth.core.ui.ProgressRow
 import app.riderhealth.core.ui.Dot
 import app.riderhealth.engine.DailyScore
+import app.riderhealth.engine.DailyScoreResult
 import app.riderhealth.engine.DayColour
 import app.riderhealth.engine.DaySummary
 import app.riderhealth.engine.DrinkKind
@@ -60,14 +65,18 @@ fun DayColour.color(): Color = when (this) {
 
 /** A month of days, each coloured by its score, like a fitness app's history. */
 @Composable
-fun CalendarScreen(vm: TodayViewModel, modifier: Modifier = Modifier) {
+fun CalendarScreen(
+    vm: TodayViewModel,
+    modifier: Modifier = Modifier,
+    top: @Composable ColumnScope.() -> Unit = { Text(stringResource(R.string.calendar), style = MaterialTheme.typography.headlineLarge) },
+) {
     val month by vm.month.collectAsState()
     val scores by vm.monthScores.collectAsState()
-    var openDay by remember { mutableStateOf<LocalDate?>(null) }
+    var openDay by remember { mutableStateOf(LocalDate.now()) }
     val locale = Locale.getDefault()
 
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Text(stringResource(R.string.calendar), style = MaterialTheme.typography.headlineLarge)
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp)) {
+        top()
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             IconButton({ vm.month.value = month.minusMonths(1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.prev_month)) }
             Text(
@@ -92,7 +101,8 @@ fun CalendarScreen(vm: TodayViewModel, modifier: Modifier = Modifier) {
                             val result = scores[date]
                             val colour = result?.colour ?: DayColour.GREY
                             Box(
-                                Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(colour.color())
+                                Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(colour.color())
+                                    .then(if (date == openDay) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)) else Modifier)
                                     .clickable { openDay = date },
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -107,58 +117,48 @@ fun CalendarScreen(vm: TodayViewModel, modifier: Modifier = Modifier) {
                 repeat(7 - week.size) { Spacer(Modifier.weight(1f)) }
             }
         }
-        Spacer(Modifier.height(12.dp))
-        listOf(
-            DayColour.GREEN to R.string.legend_green, DayColour.YELLOW to R.string.legend_yellow,
-            DayColour.RED to R.string.legend_red, DayColour.GREY to R.string.legend_grey,
-        ).forEach { (c, label) ->
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
-                Dot(c.color()); Spacer(Modifier.width(8.dp)); Text(stringResource(label))
-            }
-        }
+        Spacer(Modifier.height(14.dp))
+        DayCard(vm, openDay, scores[openDay])
     }
-    openDay?.let { DayDetailDialog(vm, it) { openDay = null } }
 }
 
+
+/** The chosen day: its score split into food, drinks, effort and breaks, then what was eaten and drunk. */
 @Composable
-private fun DayDetailDialog(vm: TodayViewModel, date: LocalDate, onClose: () -> Unit) {
-    val summary by remember(date) { vm.summaryFor(date) }.collectAsState(DaySummary(emptyList(), emptyList()))
+private fun DayCard(vm: TodayViewModel, date: LocalDate, result: DailyScoreResult?) {
     val meals by remember(date) { vm.mealsFor(date) }.collectAsState(emptyList())
     val drinks by remember(date) { vm.drinksFor(date) }.collectAsState(emptyList())
-    val targets by vm.targets.collectAsState()
-    val result = targets?.let { DailyScore.calculate(it, summary) }
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text(date.toString()) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (result?.score == null) {
-                    Text(stringResource(R.string.day_no_score))
-                } else {
-                    Text(stringResource(R.string.day_score, result.score!!), style = MaterialTheme.typography.titleLarge)
-                    result.parts.forEach { part ->
-                        val label = when (part.name) {
-                            ScorePart.Part.FOOD -> R.string.part_food
-                            ScorePart.Part.DRINKS -> R.string.part_drinks
-                            ScorePart.Part.EFFORT -> R.string.part_effort
-                            ScorePart.Part.BREAKS -> R.string.part_breaks
-                        }
-                        Row(Modifier.fillMaxWidth()) {
-                            Text(stringResource(label), Modifier.weight(1f))
-                            Text(part.earned?.let { stringResource(R.string.part_points, it.roundToInt(), part.max) } ?: stringResource(R.string.not_measured))
-                        }
-                    }
+    InfoCard {
+        val title = date.dayOfMonth.toString() + " " + date.month.getDisplayName(TextStyle.FULL, Locale.getDefault())
+        Text(if (result?.score != null) "$title · ${result.score}" else title, style = MaterialTheme.typography.titleMedium)
+        if (result?.score == null) {
+            Spacer(Modifier.height(6.dp))
+            Text(stringResource(R.string.day_no_score), style = MaterialTheme.typography.bodyMedium)
+        } else {
+            result.parts.forEach { part ->
+                val label = when (part.name) {
+                    ScorePart.Part.FOOD -> R.string.part_food
+                    ScorePart.Part.DRINKS -> R.string.part_drinks
+                    ScorePart.Part.EFFORT -> R.string.part_effort
+                    ScorePart.Part.BREAKS -> R.string.part_breaks
                 }
-                if (meals.isNotEmpty()) {
-                    Text(stringResource(R.string.food_heading), style = MaterialTheme.typography.titleMedium)
-                    meals.forEach { MealRow(it) }
-                }
-                if (drinks.isNotEmpty()) {
-                    Text(stringResource(R.string.drinks), style = MaterialTheme.typography.titleMedium)
-                    drinks.forEach { Text(drinkLabel(DrinkKind.valueOf(it.kind)).replace('\n', ' ')) }
-                }
+                ProgressRow(
+                    stringResource(label),
+                    part.earned?.let { stringResource(R.string.part_points, it.roundToInt(), part.max) } ?: stringResource(R.string.not_measured),
+                    ((part.earned ?: 0.0) / part.max).toFloat(),
+                    MaterialTheme.colorScheme.primary,
+                )
             }
-        },
-        confirmButton = { TextButton(onClose) { Text(stringResource(R.string.close)) } },
-    )
+        }
+        if (meals.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.food_heading), style = MaterialTheme.typography.titleMedium)
+            meals.forEach { MealRow(it) }
+        }
+        if (drinks.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.drinks), style = MaterialTheme.typography.titleMedium)
+            drinks.forEach { Text(drinkLabel(DrinkKind.valueOf(it.kind)).replace('\n', ' ')) }
+        }
+    }
 }

@@ -52,8 +52,9 @@ object DailyScore {
         val moderationPoints = 2.5 * (if (sugarOk) 1 else 0) + 2.5 * (if (caffeineOk) 1 else 0)
 
         val parts = listOf(
-            ScorePart(ScorePart.Part.FOOD, FOOD_MAX, kcalPoints + proteinPoints),
-            ScorePart(ScorePart.Part.DRINKS, DRINKS_MAX, waterPoints + moderationPoints),
+            // A day with nothing logged counts food and drinks as not measured, not as zero.
+            ScorePart(ScorePart.Part.FOOD, FOOD_MAX, if (day.hasData) kcalPoints + proteinPoints else null),
+            ScorePart(ScorePart.Part.DRINKS, DRINKS_MAX, if (day.hasData) waterPoints + moderationPoints else null),
             ScorePart(ScorePart.Part.EFFORT, EFFORT_MAX, effortShareInSafeRange?.let { EFFORT_MAX * it.coerceIn(0.0, 1.0) }),
             ScorePart(ScorePart.Part.BREAKS, BREAKS_MAX, breaksTakenShare?.let { BREAKS_MAX * it.coerceIn(0.0, 1.0) }),
         )

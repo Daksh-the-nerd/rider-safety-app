@@ -24,3 +24,4 @@ include(":data")             // Storage on the phone (Room database) and the foo
 include(":profile")          // Setup screens and profile editing
 include(":nutrition")        // Food and drink logging, meal feedback
 include(":today")            // Today screen, daily score and calendar
+include(":health")           // Band, effort, heat and break alerts, trends, pain check-in

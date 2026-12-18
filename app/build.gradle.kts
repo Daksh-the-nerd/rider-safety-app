@@ -43,6 +43,7 @@ dependencies {
     implementation(project(":profile"))
     implementation(project(":nutrition"))
     implementation(project(":today"))
+    implementation(project(":health"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)

@@ -7,13 +7,13 @@ and gives a daily health score. Later stages add the band, health alerts and Rid
 
 Design specs are in [`docs/`](docs): `nutrition-spec.md`, `band-and-health-spec.md`, `crash-detection-spec.md`.
 
-## Status: stage 1 (1a + 1b) done
+## Status: stages 1 and 2 done
 
 | Stage | What | Status |
 |---|---|---|
 | 1a | Project set-up, profile, daily calorie, protein and water targets | Done |
 | 1b | Food search, portions, quick add, favourites, own foods, drinks, meal feedback, meal-gap reminder, daily score, calendar | Done |
-| 2 | Polar Loop band, pretend band, heat / exhaustion / tiredness alerts, trends, pain check-in | Next |
+| 2 | Pretend band, effort ring, heat / exhaustion alerts, breaks, tiredness hint, trends, pain check-in and stretches | Done (real Polar Loop connection added when the bands arrive) |
 | 3 | Rider mode: crash detection, countdown, emergency text, SOS, map and weather | Later |
 | 4 | Voice food logging, food photos, Hindi / Urdu / Arabic, testing and fixes | Later |
 
@@ -29,14 +29,14 @@ Design specs are in [`docs/`](docs): `nutrition-spec.md`, `band-and-health-spec.
 
 ## What to try
 
-1. Go through setup: language, age, sex, height, weight, work, food preferences. Contacts and health details can be skipped.
-2. See your daily targets, then **Start using the app**.
-3. **Food** tab: search "biryani" or "roti", pick a portion, and read the feedback.
-4. Star a food to make it a favourite. Try **Add your own food**.
-5. **Drinks** tab: tap water, tea or cola. Watch the water bar and sugar.
-6. **Today** tab: calories, protein and water against targets, the meals list (change amount or delete), and the score so far.
-7. **Calendar** tab: today's coloured square. Tap it for the score breakdown.
-8. **Profile** tab: change your weight and press Save; the targets update.
+1. Go through setup, one question per screen. Tap a number to type it. Contacts and health can be skipped.
+2. **Food** tab: search "biryani", pick a portion, read the feedback. **Drinks** tab: tap water or tea.
+3. **Band** tab: tap **Use pretend band**. The pretend band adds two weeks of made-up history.
+4. **Today**: the effort ring (Easy, Hard, Too hard), the "You may be tired today" card and the weekly pain check-in.
+5. Back on **Band**, pick **Hot afternoon**: in about a minute the red heat alert appears. **I have stopped** starts a break timer.
+6. Pick **Exhausted**: after about a minute the yellow "Take a break" alert appears.
+7. **Progress** tab: the calendar with scores and the day's breakdown, and **Trends** for resting heart rate, recovery and effort.
+8. With the pretend band, every waiting time is 10 times shorter so alerts show quickly. Switching it off deletes its made-up data.
 
 ## How the code is organised
 
@@ -51,16 +51,22 @@ Each feature is its own module, so one can change without rewriting the rest.
 | `profile` | First-time setup and the profile screen |
 | `nutrition` | Food and drink logging, feedback messages, meal-gap reminder |
 | `today` | Today screen, daily score and calendar |
+| `health` | Band tab, pretend band, health monitor, effort ring, alerts, break timer, trends, pain check-in and stretches |
 
-Every number a dietitian should decide is in one file:
-`health-engine/src/main/kotlin/app/riderhealth/engine/NutritionSettings.kt`.
+Every number a dietitian or doctor should decide is in two files:
+`health-engine/src/main/kotlin/app/riderhealth/engine/NutritionSettings.kt` (food and drink) and
+`health-engine/src/main/kotlin/app/riderhealth/engine/HealthSettings.kt` (warning thresholds).
+All of them are listed, with who must confirm each, in the "Rider Health: things to confirm" doc.
 The food list is built by `scripts/make_foods.py` into `data/src/main/assets/foods.json`.
 
 ## Important limits
 
 - **Placeholder targets.** Protein, carbohydrate, fat and water targets use placeholder values until a dietitian sets them.
 - **Approximate food values.** The 108 foods use approximate typical values, each marked `approximate`. A dietitian should check them against published tables before real users rely on them.
-- **Effort and breaks** in the daily score show "Not measured yet" until the band (stage 2) and Rider mode (stage 3).
+- **Warning thresholds are starting values** (heat index 32 °C, heart rate 180 − age, skin +1 °C; over-exhaustion at 85% of maximum heart rate for 10 minutes) until a doctor confirms them.
+- **No real band yet.** Connect band says "Band not found" until the Polar Loop code is added; the emulator has no Bluetooth, so that needs a real Android phone.
+- **Alerts only while the app is open.** A background service for whole shifts comes with the real band.
+- **Weather** uses Open-Meteo for Dubai for the real band; the pretend band pretends the weather.
 - **English only** for now. Hindi, Urdu and Arabic come in stage 4 (all text is already in `strings.xml` files, ready for translation).
 - All data stays on the phone. Nothing is sent anywhere.
 
@@ -68,9 +74,9 @@ The food list is built by `scripts/make_foods.py` into `data/src/main/assets/foo
 
 In Android Studio's terminal: `./gradlew test`
 
-There are 31 tests:
-- 25 check every calculation (targets, feedback, meal-gap rule, daily score) against worked examples.
-- 5 check the food list (every food complete, diet and allergen rules, search).
-- 1 opens the whole app on the computer (no phone) and taps through setup, logging biryani and water, Today, Calendar and Profile.
+There are 47 test results:
+- 35 check every calculation: targets, feedback, meal-gap rule, daily score, heat index, maximum heart rate, effort levels, heat and over-exhaustion alerts, breaks and tiredness.
+- 10 check the food list (5 tests, run for both build types).
+- 2 open the whole app on the computer (no phone) and tap through setup, logging food and water, the pretend band, every alert, the break timer, Progress, trends and the pain check-in, saving a picture of each screen to `app/build/screens`.
 
 Two bugs that test found were fixed before hand-over: the top of the calorie range was cut off instead of rounded, and meal feedback didn't appear until the Today screen had loaded.
