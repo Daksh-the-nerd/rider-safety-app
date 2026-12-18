@@ -7,14 +7,14 @@ and gives a daily health score. Later stages add the band, health alerts and Rid
 
 Design specs are in [`docs/`](docs): `nutrition-spec.md`, `band-and-health-spec.md`, `crash-detection-spec.md`.
 
-## Status: stages 1 and 2 done
+## Status: stages 1, 2 and 3 done
 
 | Stage | What | Status |
 |---|---|---|
 | 1a | Project set-up, profile, daily calorie, protein and water targets | Done |
 | 1b | Food search, portions, quick add, favourites, own foods, drinks, meal feedback, meal-gap reminder, daily score, calendar | Done |
-| 2 | Pretend band, effort ring, heat / exhaustion alerts, breaks, tiredness hint, trends, pain check-in and stretches | Done (real Polar Loop connection added when the bands arrive) |
-| 3 | Rider mode: crash detection, countdown, emergency text, SOS, map and weather | Later |
+| 2 | Pretend band, effort ring, heat / exhaustion alerts, breaks, tiredness hint, trends, streaks and badges | Done (real Polar Loop connection added when the bands arrive) |
+| 3 | Rider mode: shift, crash detection, countdown, emergency text, SOS, shade and water map, safety log | Done (test on a real phone; alerts go only to a test number) |
 | 4 | Voice food logging, food photos, Hindi / Urdu / Arabic, testing and fixes | Later |
 
 ## Open it in Android Studio
@@ -30,13 +30,15 @@ Design specs are in [`docs/`](docs): `nutrition-spec.md`, `band-and-health-spec.
 ## What to try
 
 1. Go through setup, one question per screen: language, name, then the rest. Tap a number to type it. Contacts and health can be skipped.
-2. **Today:** the three goal rings (Food, Water, Breaks), the **+ Water / + Chai / + Meal** buttons, your usual foods (one tap logs them), the effort line and your streak.
+2. **Today:** the three goal rings (Food, Water, Breaks), the **Add water / Add chai / Add meal** buttons, your usual foods (one tap logs them), the effort line and your streak.
 3. **Food:** search "biryani", pick how much, press Add, and see the pop-up. **New food** adds your own.
 4. **Drinks:** tap a coloured button; the glasses fill up. Reaching the water goal shows "Water done for today!".
 5. **Band:** tap **Use pretend band** (it adds two weeks of made-up history), then try **Hot afternoon** (heat alert in about a minute) and **Exhausted** (break alert in about a minute).
 6. **Progress:** Calendar, Trends and Badges.
 7. **Profile:** tap any line to change it.
 8. With the pretend band, every waiting time is 10 times shorter. Switching it off deletes its made-up data.
+9. **Rider mode:** tap **Start shift** on Today and allow location. Try **Shade & water**, hold **SOS** for 3 seconds, and **Pretend crash** (test builds only) for the "are you OK?" countdown. **End shift** shows the summary. **Profile → Safety log** lists every shift and crash check; set the test number there first, because alerts go only to it for now.
+10. Crash rule: with the band on, a crash needs a very sudden speed drop (30 km/h within 1.5 s) **and** a heart-rate spike (30 bpm) together; other signs only make it more certain. On the emulator, **Extended controls → Location** can play a GPS route.
 
 ## How the code is organised
 
