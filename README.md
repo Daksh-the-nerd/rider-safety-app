@@ -29,14 +29,14 @@ Design specs are in [`docs/`](docs): `nutrition-spec.md`, `band-and-health-spec.
 
 ## What to try
 
-1. Go through setup, one question per screen. Tap a number to type it. Contacts and health can be skipped.
-2. **Food** tab: search "biryani", pick a portion, read the feedback. **Drinks** tab: tap water or tea.
-3. **Band** tab: tap **Use pretend band**. The pretend band adds two weeks of made-up history.
-4. **Today**: the effort ring (Easy, Hard, Too hard), the "You may be tired today" card and the weekly pain check-in.
-5. Back on **Band**, pick **Hot afternoon**: in about a minute the red heat alert appears. **I have stopped** starts a break timer.
-6. Pick **Exhausted**: after about a minute the yellow "Take a break" alert appears.
-7. **Progress** tab: the calendar with scores and the day's breakdown, and **Trends** for resting heart rate, recovery and effort.
-8. With the pretend band, every waiting time is 10 times shorter so alerts show quickly. Switching it off deletes its made-up data.
+1. Go through setup, one question per screen: language, name, then the rest. Tap a number to type it. Contacts and health can be skipped.
+2. **Today:** the three goal rings (Food, Water, Breaks), the **+ Water / + Chai / + Meal** buttons, your usual foods (one tap logs them), the effort line and your streak.
+3. **Food:** search "biryani", pick how much, press Add, and see the pop-up. **New food** adds your own.
+4. **Drinks:** tap a coloured button; the glasses fill up. Reaching the water goal shows "Water done for today!".
+5. **Band:** tap **Use pretend band** (it adds two weeks of made-up history), then try **Hot afternoon** (heat alert in about a minute) and **Exhausted** (break alert in about a minute).
+6. **Progress:** Calendar, Trends and Badges.
+7. **Profile:** tap any line to change it.
+8. With the pretend band, every waiting time is 10 times shorter. Switching it off deletes its made-up data.
 
 ## How the code is organised
 
@@ -50,8 +50,8 @@ Each feature is its own module, so one can change without rewriting the rest.
 | `data` | Storage on the phone (Room database), the food list, repositories |
 | `profile` | First-time setup and the profile screen |
 | `nutrition` | Food and drink logging, feedback messages, meal-gap reminder |
-| `today` | Today screen, daily score and calendar |
-| `health` | Band tab, pretend band, health monitor, effort ring, alerts, break timer, trends, pain check-in and stretches |
+| `today` | Today screen, goals, streak, badges, weekly summary, daily score and calendar |
+| `health` | Band tab, pretend band, health monitor, effort, alerts, break timer, trends |
 
 Every number a dietitian or doctor should decide is in two files:
 `health-engine/src/main/kotlin/app/riderhealth/engine/NutritionSettings.kt` (food and drink) and
@@ -74,9 +74,9 @@ The food list is built by `scripts/make_foods.py` into `data/src/main/assets/foo
 
 In Android Studio's terminal: `./gradlew test`
 
-There are 47 test results:
-- 35 check every calculation: targets, feedback, meal-gap rule, daily score, heat index, maximum heart rate, effort levels, heat and over-exhaustion alerts, breaks and tiredness.
+There are 50 test results:
+- 38 check every calculation: targets, feedback, meal-gap rule, daily score, heat index, maximum heart rate, effort levels, heat and over-exhaustion alerts, breaks, tiredness, streaks, badges and goals.
 - 10 check the food list (5 tests, run for both build types).
-- 2 open the whole app on the computer (no phone) and tap through setup, logging food and water, the pretend band, every alert, the break timer, Progress, trends and the pain check-in, saving a picture of each screen to `app/build/screens`.
+- 2 open the whole app on the computer (no phone) and tap through setup, logging food and water, the pop-ups, Profile editing, the pretend band, every alert, the break timer, Progress, trends, badges and the weekly summary, saving a picture of each screen to `app/build/screens`.
 
 Two bugs that test found were fixed before hand-over: the top of the calorie range was cut off instead of rounded, and meal feedback didn't appear until the Today screen had loaded.

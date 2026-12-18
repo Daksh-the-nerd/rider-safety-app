@@ -37,65 +37,93 @@ import app.riderhealth.core.ui.InfoCard
 import app.riderhealth.core.ui.ProgressRow
 import app.riderhealth.core.ui.SectionTitle
 import app.riderhealth.core.ui.SingleChoice
+import app.riderhealth.data.FoodEntity
 import app.riderhealth.data.FoodLogEntity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.outlined.Coffee
+import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.WaterDrop
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import app.riderhealth.engine.EffortNow
-import app.riderhealth.health.EffortCard
-import app.riderhealth.health.PainDueCard
+import app.riderhealth.health.EffortStrip
+import app.riderhealth.health.GoalRing
+import app.riderhealth.health.StreakChip
 import app.riderhealth.health.TiredCard
 import kotlin.math.roundToInt
 
-/** The home screen: today's targets, what has been eaten and drunk, and the score so far. */
+/** The home screen: streak, today's three goals, one-tap logging, usual foods, effort, and today's food. */
 @Composable
-fun TodayScreen(vm: TodayViewModel, effort: EffortNow, onLogFood: () -> Unit, onLogDrink: () -> Unit, onPainCheck: () -> Unit, modifier: Modifier = Modifier) {
-    val profile by vm.profile.collectAsState()
-    val targets by vm.targets.collectAsState()
-    val summary by vm.summary.collectAsState()
+fun TodayScreen(
+    vm: TodayViewModel,
+    effort: EffortNow,
+    usual: List<FoodEntity>,
+    onWater: () -> Unit,
+    onChai: () -> Unit,
+    onMeal: () -> Unit,
+    onUsual: (FoodEntity) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val name by vm.name.collectAsState()
+    val goals by vm.goals.collectAsState()
+    val streak by vm.streak.collectAsState()
     val meals by vm.meals.collectAsState()
-    val score by vm.score.collectAsState()
-    var editing by remember { mutableStateOf<FoodLogEntity?>(null) }
-    val todayHealth by vm.todayHealth.collectAsState()
     val tired by vm.tired.collectAsState()
-    val painDue by vm.painDue.collectAsState()
+    var editing by remember { mutableStateOf<FoodLogEntity?>(null) }
+    val c = MaterialTheme.colorScheme
 
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        val name = profile?.name.orEmpty()
-        Text(if (name.isBlank()) stringResource(R.string.hello) else stringResource(R.string.hello_name, name), style = MaterialTheme.typography.headlineLarge)
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (name.isBlank()) stringResource(R.string.hello) else stringResource(R.string.hello_name, name),
+                style = MaterialTheme.typography.displaySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+            )
+            if (streak > 0) StreakChip(streak)
+        }
         Spacer(Modifier.height(16.dp))
-        EffortCard(effort, todayHealth?.breaksTaken ?: 0)
-        if (tired) { Spacer(Modifier.height(12.dp)); TiredCard() }
-        if (painDue) { Spacer(Modifier.height(12.dp)); PainDueCard(onPainCheck) }
-        Spacer(Modifier.height(12.dp))
-        targets?.let { t ->
-            val n = summary.nutrients
-            InfoCard {
-                ProgressRow(
-                    stringResource(R.string.calories),
-                    stringResource(R.string.kcal_of, n.kcal.roundToInt(), t.calories.low.roundToInt(), t.calories.high.roundToInt()),
-                    (n.kcal / t.calories.low).toFloat(), AppColors.Orange,
-                )
-                ProgressRow(
-                    stringResource(R.string.protein),
-                    stringResource(R.string.g_of, n.proteinG.roundToInt(), t.proteinG.low.roundToInt(), t.proteinG.high.roundToInt()),
-                    (n.proteinG / t.proteinG.low).toFloat(), AppColors.Green,
-                )
-                ProgressRow(
-                    stringResource(R.string.water),
-                    stringResource(R.string.litres_of, summary.waterMl / 1000, t.waterMl.low / 1000, t.waterMl.high / 1000),
-                    (summary.waterMl / t.waterMl.low).toFloat(), AppColors.Water,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(stringResource(R.string.sugar_caffeine, n.sugarG.roundToInt(), summary.caffeineMg.roundToInt()), style = MaterialTheme.typography.bodyMedium)
-                score?.score?.let {
-                    Spacer(Modifier.height(8.dp))
-                    Text(stringResource(R.string.score_so_far, it), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surface)
+                .border(1.dp, c.outlineVariant, RoundedCornerShape(24.dp)).padding(vertical = 18.dp, horizontal = 6.dp),
+            horizontalArrangement = Arrangement.SpaceAround,
+        ) {
+            GoalRing(stringResource(R.string.t2_food), goals?.food, AppColors.Orange)
+            GoalRing(stringResource(R.string.water), goals?.water, AppColors.Water)
+            GoalRing(stringResource(R.string.t2_breaks), goals?.breaks, c.primary)
+        }
+        Spacer(Modifier.height(14.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            QuickTile(stringResource(R.string.water), Icons.Outlined.WaterDrop, AppColors.Water, Modifier.weight(1f), onWater)
+            QuickTile(stringResource(R.string.t2_chai), Icons.Outlined.Coffee, Color(0xFF8A5A2B), Modifier.weight(1f), onChai)
+            QuickTile(stringResource(R.string.t2_meal), Icons.Outlined.Restaurant, c.primary, Modifier.weight(1f), onMeal)
+        }
+        if (usual.isNotEmpty()) {
+            Spacer(Modifier.height(18.dp))
+            Text(stringResource(R.string.t2_usual, name), style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp))
+            Spacer(Modifier.height(10.dp))
+            usual.forEach { f ->
+                Row(
+                    Modifier.fillMaxWidth().padding(bottom = 8.dp).height(52.dp).clip(RoundedCornerShape(26.dp)).background(c.surface)
+                        .border(2.dp, c.outlineVariant, RoundedCornerShape(26.dp)).clickable { onUsual(f) }.padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Icon(Icons.Rounded.Add, null, tint = c.primary, modifier = Modifier.size(20.dp))
+                    Text(f.name, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Text("${f.kcal.roundToInt()} kcal", style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
                 }
             }
         }
-        Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            BigButton(stringResource(R.string.log_food), onLogFood, Modifier.weight(1f))
-            BigOutlinedButton(stringResource(R.string.log_drink), onLogDrink, Modifier.weight(1f))
-        }
+        Spacer(Modifier.height(8.dp))
+        EffortStrip(effort)
+        if (tired) { Spacer(Modifier.height(12.dp)); TiredCard(name) }
         SectionTitle(stringResource(R.string.meals_today))
         if (meals.isEmpty()) {
             Text(stringResource(R.string.nothing_yet), style = MaterialTheme.typography.bodyLarge)
@@ -135,4 +163,18 @@ internal fun formatPortions(p: Double): String = when (p) {
     0.5 -> "½"
     1.5 -> "1½"
     else -> if (p % 1.0 == 0.0) p.toInt().toString() else p.toString()
+}
+
+@Composable
+private fun QuickTile(label: String, icon: ImageVector, colour: Color, modifier: Modifier, onClick: () -> Unit) {
+    Column(
+        modifier.height(96.dp).clip(RoundedCornerShape(24.dp)).background(colour).clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Add, null, tint = Color.White, modifier = Modifier.size(18.dp))
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(30.dp))
+        }
+        Text(label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), color = Color.White)
+    }
 }

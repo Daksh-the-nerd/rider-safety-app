@@ -2,7 +2,16 @@ package app.riderhealth.profile
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,15 +63,22 @@ import app.riderhealth.engine.Sex
 import app.riderhealth.engine.WorkType
 import kotlin.math.roundToInt
 
-private enum class Step { LANGUAGE, AGE, SEX, HEIGHT, WEIGHT, WORK, FOOD, ALLERGIES, CONTACTS, HEALTH, THANKS }
+internal enum class Step { LANGUAGE, NAME, AGE, SEX, HEIGHT, WEIGHT, WORK, FOOD, ALLERGIES, CONTACTS, HEALTH, THANKS }
 
 /** Number of steps shown in the progress bar (every step except language and thank you). */
-private const val QUESTIONS = 9
+private const val QUESTIONS = 10
 
-/** First-time setup, as in the "Final onboarding: Option B" mock-ups: one question per screen. */
+/** First-time setup, as in the v2 mock-ups: one question per screen, using the rider's name. */
 @Composable
-fun OnboardingScreen(vm: ProfileViewModel, onDone: () -> Unit, modifier: Modifier = Modifier) {
-    var stepIndex by rememberSaveable { mutableIntStateOf(0) }
+fun OnboardingScreen(vm: ProfileViewModel, onDone: () -> Unit, modifier: Modifier = Modifier) = QuestionFlow(vm, null, onDone, modifier)
+
+/** One question from the profile, opened to change it. Save keeps the change. */
+@Composable
+internal fun EditQuestionScreen(vm: ProfileViewModel, step: Step, onClose: () -> Unit, modifier: Modifier = Modifier) = QuestionFlow(vm, step, onClose, modifier)
+
+@Composable
+private fun QuestionFlow(vm: ProfileViewModel, single: Step?, onFinish: () -> Unit, modifier: Modifier) {
+    var stepIndex by rememberSaveable { mutableIntStateOf(single?.ordinal ?: 0) }
     val step = Step.entries[stepIndex]
     // When true, the age, height or weight screen shows a box to type the number in.
     var typing by rememberSaveable { mutableStateOf(false) }
@@ -91,10 +107,12 @@ fun OnboardingScreen(vm: ProfileViewModel, onDone: () -> Unit, modifier: Modifie
         return true
     }
     fun next() { if (finishTyping()) { stepIndex++ } }
-    fun back() { typing = false; if (stepIndex > 0) stepIndex-- }
-    BackHandler(enabled = stepIndex > 0) { back() }
+    fun back() { typing = false; if (single != null) onFinish() else if (stepIndex > 0) stepIndex-- }
+    BackHandler(enabled = single != null || stepIndex > 0) { back() }
+    val name = vm.name.trim()
 
     val canGoOn = when (step) {
+        Step.NAME -> name.isNotEmpty()
         Step.SEX -> vm.sex != null
         Step.WORK -> vm.work != null
         else -> !typing || typedValid()
@@ -102,33 +120,35 @@ fun OnboardingScreen(vm: ProfileViewModel, onDone: () -> Unit, modifier: Modifie
     val c = MaterialTheme.colorScheme
 
     Column(modifier.fillMaxSize().background(c.background).imePadding().padding(start = 28.dp, end = 28.dp, top = 16.dp, bottom = 24.dp)) {
-        if (step != Step.LANGUAGE) TopBar(progress = stepIndex.coerceAtMost(QUESTIONS), onBack = ::back)
+        if (single != null || step != Step.LANGUAGE) TopBar(progress = if (single != null) -1 else stepIndex.coerceAtMost(QUESTIONS), onBack = ::back)
         Column(Modifier.weight(1f).fillMaxWidth()) {
             val title = when (step) {
                 Step.LANGUAGE, Step.THANKS -> null
-                Step.AGE -> R.string.age_title
-                Step.SEX -> R.string.sex_title
-                Step.HEIGHT -> R.string.height_title
-                Step.WEIGHT -> R.string.weight_title
-                Step.WORK -> R.string.work_title
-                Step.FOOD -> R.string.food_title
-                Step.ALLERGIES -> R.string.allergies
-                Step.CONTACTS -> R.string.contacts_title
-                Step.HEALTH -> R.string.health_title
+                Step.NAME -> stringResource(R.string.name_title)
+                Step.AGE -> stringResource(R.string.age_title, name)
+                Step.SEX -> stringResource(R.string.sex_title, name)
+                Step.HEIGHT -> stringResource(R.string.height_title, name)
+                Step.WEIGHT -> stringResource(R.string.weight_title, name)
+                Step.WORK -> stringResource(R.string.work_title, name)
+                Step.FOOD -> stringResource(R.string.food_title, name)
+                Step.ALLERGIES -> stringResource(R.string.allergies_title, name)
+                Step.CONTACTS -> stringResource(R.string.contacts_title)
+                Step.HEALTH -> stringResource(R.string.health_title, name)
             }
             title?.let {
-                Spacer(Modifier.height(40.dp))
-                Text(stringResource(it), style = MaterialTheme.typography.displaySmall)
+                Spacer(Modifier.height(if (single != null) 28.dp else 40.dp))
+                Text(it, style = MaterialTheme.typography.displaySmall)
             }
             when (step) {
-                Step.LANGUAGE -> LanguageStep(vm)
+                Step.LANGUAGE -> if (single != null) Scrolling { Text(stringResource(R.string.language_title), style = MaterialTheme.typography.displaySmall); Spacer(Modifier.height(24.dp)); LanguageGrid(vm) } else LanguageStep(vm)
+                Step.NAME -> Scrolling { NameBox(vm.name) { vm.name = it } }
                 Step.AGE, Step.HEIGHT -> Centred {
                     if (typing) {
                         TypeValueBox(typed, { typed = it }, unit(step), decimals = step == Step.HEIGHT, error = typed.isNotEmpty() && !typedValid(), onDone = { finishTyping() })
                     } else if (step == Step.AGE) {
-                        NumberWheel(13..100, vm.age.toIntOrNull() ?: 25, stringResource(R.string.years), stringResource(R.string.age_title), { vm.age = it.toString() }, ::startTyping)
+                        NumberWheel(13..100, vm.age.toIntOrNull() ?: 25, stringResource(R.string.years), stringResource(R.string.age), { vm.age = it.toString() }, ::startTyping)
                     } else {
-                        NumberWheel(120..230, vm.height.toDoubleOrNull()?.roundToInt() ?: 170, "cm", stringResource(R.string.height_title), { vm.height = it.toString() }, ::startTyping)
+                        NumberWheel(120..230, vm.height.toDoubleOrNull()?.roundToInt() ?: 170, "cm", stringResource(R.string.height), { vm.height = it.toString() }, ::startTyping)
                     }
                 }
                 Step.WEIGHT -> Centred {
@@ -154,16 +174,17 @@ fun OnboardingScreen(vm: ProfileViewModel, onDone: () -> Unit, modifier: Modifie
                 Step.ALLERGIES -> Scrolling { AllergyChoices(vm) }
                 Step.CONTACTS -> Scrolling { ContactsSection(vm) }
                 Step.HEALTH -> Scrolling { HealthSection(vm) }
-                Step.THANKS -> ThanksStep()
+                Step.THANKS -> ThanksStep(name)
             }
         }
         Spacer(Modifier.height(16.dp))
-        when (step) {
-            Step.LANGUAGE -> BigButton(stringResource(R.string.start), onClick = ::next)
-            Step.THANKS -> BigButton(stringResource(R.string.start), onClick = { vm.save(markOnboardingDone = true, onSaved = onDone) })
+        when {
+            single != null -> BigButton(stringResource(R.string.save), onClick = { if (finishTyping()) vm.save(markOnboardingDone = false, onSaved = onFinish) }, enabled = canGoOn)
+            step == Step.LANGUAGE -> BigButton(stringResource(R.string.start), onClick = ::next)
+            step == Step.THANKS -> BigButton(stringResource(R.string.start), onClick = { vm.save(markOnboardingDone = true, onSaved = onFinish) })
             else -> BigButton(stringResource(R.string.continue_), onClick = ::next, enabled = canGoOn)
         }
-        if (step == Step.CONTACTS || step == Step.HEALTH) {
+        if (single == null && (step == Step.CONTACTS || step == Step.HEALTH)) {
             Spacer(Modifier.height(10.dp))
             BigOutlinedButton(stringResource(R.string.skip), onClick = { stepIndex++ })
         }
@@ -181,7 +202,7 @@ private fun TopBar(progress: Int, onBack: () -> Unit) {
                 .semantics { contentDescription = "Back" },
             contentAlignment = Alignment.Center,
         ) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, null, tint = c.onSurface, modifier = Modifier.size(28.dp)) }
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        if (progress >= 0) Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             repeat(QUESTIONS) { i ->
                 Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (i < progress) c.primary else c.outlineVariant))
             }
@@ -218,8 +239,31 @@ private fun LanguageStep(vm: ProfileViewModel) {
     }
 }
 
+/** The rider's name, typed into a big box. */
 @Composable
-private fun ThanksStep() {
+private fun NameBox(value: String, onChange: (String) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    Box(
+        Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(24.dp)).background(c.surface)
+            .border(3.dp, c.primary, RoundedCornerShape(24.dp)).padding(horizontal = 20.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicTextField(
+            value = value,
+            onValueChange = { if (it.length <= 20) onChange(it) },
+            singleLine = true,
+            textStyle = MaterialTheme.typography.displayMedium.copy(color = c.onSurface, textAlign = TextAlign.Center),
+            cursorBrush = SolidColor(c.primary),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+            modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = "Name" },
+        )
+    }
+}
+
+@Composable
+private fun ThanksStep(name: String) {
     val c = MaterialTheme.colorScheme
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(140.dp).clip(CircleShape).background(c.primaryContainer), contentAlignment = Alignment.Center) {
@@ -228,6 +272,6 @@ private fun ThanksStep() {
             }
         }
         Spacer(Modifier.height(32.dp))
-        Text(stringResource(R.string.thank_you), style = MaterialTheme.typography.displaySmall.copy(fontSize = 38.sp))
+        Text(stringResource(R.string.thank_you, name), textAlign = TextAlign.Center, style = MaterialTheme.typography.displaySmall.copy(fontSize = 38.sp))
     }
 }

@@ -10,14 +10,14 @@
     <string name="sex">Sex</string>
     <string name="male">Male</string>
     <string name="female">Female</string>
-    <string name="height">Height (cm)</string>
-    <string name="weight">Weight (kg)</string>
+    <string name="height">Height</string>
+    <string name="weight">Weight</string>
 
-    <string name="work_title">Your work</string>
+    <string name="work_title">%1$s\'s work</string>
     <string name="work_rider">Delivery rider</string>
     <string name="work_outdoor">Other outdoor work</string>
 
-    <string name="food_title">Your food</string>
+    <string name="food_title">%1$s\'s food</string>
     <string name="diet_halal">Halal</string>
     <string name="diet_vegetarian">Vegetarian</string>
     <string name="diet_vegan">Vegan</string>
@@ -40,7 +40,7 @@
     <string name="contact_phone">Phone number</string>
     <string name="contact_n">Contact %1$d</string>
 
-    <string name="health_title">Your health</string>
+    <string name="health_title">%1$s\'s health</string>
     <string name="medicines">Medicines</string>
     <string name="past_heat">Fainted in heat</string>
     <string name="done_body">Your targets</string>
@@ -53,15 +53,25 @@
     <string name="weight_reminder">Is your weight still right?</string>
     <string name="start">Start</string>
     <string name="continue_">Continue</string>
-    <string name="age_title">Your age</string>
-    <string name="sex_title">Your sex</string>
-    <string name="height_title">Your height</string>
-    <string name="weight_title">Your weight</string>
+    <string name="age_title">%1$s\'s age</string>
+    <string name="sex_title">%1$s\'s sex</string>
+    <string name="height_title">%1$s\'s height</string>
+    <string name="weight_title">%1$s\'s weight</string>
     <string name="years">years</string>
     <string name="none">None</string>
-    <string name="thank_you">Thank you!</string>
+    <string name="thank_you">Thank you, %1$s!</string>
     <string name="cond_diabetes">Diabetes</string>
     <string name="cond_high_bp">High blood pressure</string>
     <string name="cond_heart">Heart problem</string>
     <string name="cond_asthma">Asthma</string>
+    <string name="name_title">Name</string>
+    <string name="allergies_title">%1$s\'s allergies</string>
+    <string name="profile_language">Language</string>
+    <string name="profile_contacts">Contacts</string>
+    <string name="profile_food">Food</string>
+    <string name="profile_health">Health</string>
+    <string name="profile_work">Work</string>
+    <string name="weight_check">Time for a weight check</string>
+    <string name="streak_days">%1$d days</string>
+    <string name="streak_one">1 day</string>
 </resources>

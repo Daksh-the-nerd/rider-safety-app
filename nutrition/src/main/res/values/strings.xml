@@ -43,8 +43,8 @@
     <string name="drinks_today">Today\'s drinks</string>
     <string name="water_progress">Water: %1$.1f of %2$.1f litres</string>
     <string name="drink_water">Water\n250 ml</string>
-    <string name="drink_tea_no_sugar">Tea, no sugar\n1 cup</string>
-    <string name="drink_tea_sugar">Tea with sugar\n1 cup</string>
+    <string name="drink_tea_no_sugar">Tea\nno sugar</string>
+    <string name="drink_tea_sugar">Chai\n1 cup</string>
     <string name="drink_coffee">Coffee\n1 cup</string>
     <string name="drink_cola">Cola\n1 can</string>
     <string name="drink_juice">Juice\n1 glass</string>
@@ -75,4 +75,25 @@
     <string name="meal_gap_channel">Meal reminders</string>
     <string name="meal_gap_title">Time for a bite?</string>
     <string name="meal_gap_text">Time for a snack.</string>
+    <string name="n2_log_food">Log food</string>
+    <string name="n2_search">Search food</string>
+    <string name="n2_usual">%1$s\'s usual</string>
+    <string name="n2_popular">Popular</string>
+    <string name="n2_new_food">New food</string>
+    <string name="n2_favourite">Favourite</string>
+    <string name="n2_how_much">How much?</string>
+    <string name="n2_g_protein">%1$d g protein</string>
+    <string name="n2_add">Add</string>
+    <string name="n2_name">Name</string>
+    <string name="n2_portion">Portion</string>
+    <string name="n2_calories">Calories</string>
+    <string name="n2_protein">Protein (g)</string>
+    <string name="n2_save">Save</string>
+    <string name="n2_water">Water</string>
+    <string name="n2_of_litres">of %1$.1f L</string>
+    <string name="n2_water_done">Water done for today!</string>
+    <string name="n2_litres">%1$.1f litres</string>
+    <string name="n2_good_meal">Good meal</string>
+    <string name="n2_plus_protein">+%1$d g protein</string>
+    <string name="n2_nice">Nice</string>
 </resources>

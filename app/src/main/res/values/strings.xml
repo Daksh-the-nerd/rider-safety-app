@@ -9,4 +9,6 @@
     <string name="calendar">Calendar</string>
     <string name="trends">Trends</string>
     <string name="tab_profile">Profile</string>
+    <string name="progress_title">%1$s\'s progress</string>
+    <string name="badges">Badges</string>
 </resources>

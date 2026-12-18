@@ -68,6 +68,9 @@ class HealthMonitor(
     val onBreak: StateFlow<OnBreak?> = _onBreak.asStateFlow()
     private val _battery = MutableStateFlow<Int?>(null)
     val battery: StateFlow<Int?> = _battery.asStateFlow()
+    /** Times "I have stopped" was tapped on a heat alert (for the Cool head badge). */
+    val heatStops = MutableStateFlow(prefs.getInt(KEY_HEAT_STOPS, 0))
+
     /** A short message for the Band screen, for example when no band was found. */
     val notice = MutableStateFlow<String?>(null)
 
@@ -182,7 +185,11 @@ class HealthMonitor(
     }
 
     /** "I have stopped" on the heat alert: starts a rest break. */
-    fun stoppedForHeat() = startBreak(settings.heatRestMinutes)
+    fun stoppedForHeat() {
+        heatStops.value += 1
+        prefs.edit().putInt(KEY_HEAT_STOPS, heatStops.value).apply()
+        startBreak(settings.heatRestMinutes)
+    }
 
     /** "Start break" on the over-exhaustion alert. */
     fun startBreak(minutes: Int = settings.breakMinutes) {
@@ -244,6 +251,7 @@ class HealthMonitor(
 
     companion object {
         private const val KEY_PRETEND = "pretend"
+        private const val KEY_HEAT_STOPS = "heat_stops"
         private const val CHANNEL = "health_alerts"
         private const val NOTIFY_ID = 4201
         /** Pretend band: everything 10 × faster, and the starting skin temperature learned in 30 seconds. */

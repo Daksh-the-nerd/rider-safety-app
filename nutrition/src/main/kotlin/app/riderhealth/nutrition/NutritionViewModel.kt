@@ -39,6 +39,22 @@ fun todayKeyFlow() = flow {
     }
 }.distinctUntilChanged()
 
+/** A short, happy pop-up after logging something. */
+sealed class Celebration {
+    /** The water goal was reached with this drink. */
+    data class WaterDone(val litres: Double) : Celebration()
+    /** A meal was logged. [note] is a tip (for example low on protein) or null for "Good meal". */
+    data class Meal(val note: Feedback?, val proteinG: Double) : Celebration()
+    /** A drink with a sugar or caffeine note. */
+    data class Note(val note: Feedback) : Celebration()
+}
+
+/** Everyday foods shown under "Popular" before anything is searched. */
+val PopularFoodIds = listOf(
+    "chicken_biryani", "chicken_shawarma", "dal", "roti", "paratha", "chicken_curry", "chicken_mandi",
+    "egg_curry", "omelette", "falafel_wrap", "rice_plate", "chicken_tikka", "banana",
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class NutritionViewModel(
     private val profileRepo: ProfileRepository,
@@ -69,6 +85,20 @@ class NutritionViewModel(
             ids.mapNotNull { byId[it] }
         }.stateIn(viewModelScope, started, emptyList())
 
+    /** Foods that fit this rider's preferences, most popular first. */
+    val popular: StateFlow<List<FoodEntity>> = combine(foodRepo.allFoods, preferences) { all, prefs ->
+        val byId = all.associateBy { it.id }
+        PopularFoodIds.mapNotNull { byId[it] }.filter { FoodRules.fit(it, prefs).isGood }
+    }.stateIn(viewModelScope, started, emptyList())
+
+    /** The rider's two usual foods: favourites, then most recent, then popular ones. */
+    val usual: StateFlow<List<FoodEntity>> = combine(favourites, recents, popular) { f, r, p ->
+        (f + r + p).distinctBy { it.id }.take(2)
+    }.stateIn(viewModelScope, started, emptyList())
+
+    /** The pop-up to show after logging, or null. */
+    val celebration = MutableStateFlow<Celebration?>(null)
+
     val todayDrinks = todayKeyFlow().flatMapLatest { logRepo.drinksOn(it) }.stateIn(viewModelScope, started, emptyList())
     val todaySummary = todayKeyFlow().flatMapLatest { logRepo.daySummary(it) }
         .stateIn(viewModelScope, started, app.riderhealth.engine.DaySummary(emptyList(), emptyList()))
@@ -94,12 +124,33 @@ class NutritionViewModel(
 
     fun logFood(food: FoodEntity, portions: Double) = viewModelScope.launch {
         logRepo.logFood(food, portions)
-        showFeedback()
+        celebrateMeal(food.proteinG * portions)
     }
 
     fun logDrink(kind: DrinkKind) = viewModelScope.launch {
+        val before = logRepo.daySummaryNow(DateKeys.today()).waterMl
         logRepo.logDrink(kind)
-        showFeedback(onlyNotes = true)
+        val profile = profileRepo.get() ?: return@launch
+        val t = runCatching { TargetCalculator.calculate(profile.toBodyProfile()) }.getOrNull() ?: return@launch
+        val day = logRepo.daySummaryNow(DateKeys.today())
+        val goal = t.waterMl.low
+        val notes = FeedbackEngine.afterLogging(t, day, profile.preferences(), LocalTime.now().hour)
+            .filter { it is Feedback.HighSugar || it is Feedback.HighCaffeine }
+        celebration.value = when {
+            before < goal && day.waterMl >= goal -> Celebration.WaterDone(day.waterMl / 1000)
+            notes.isNotEmpty() && kind != DrinkKind.WATER -> Celebration.Note(notes.first())
+            else -> null
+        }
+    }
+
+    private suspend fun celebrateMeal(proteinG: Double) {
+        val profile = profileRepo.get() ?: return
+        val t = runCatching { TargetCalculator.calculate(profile.toBodyProfile()) }.getOrNull() ?: return
+        val day = logRepo.daySummaryNow(DateKeys.today())
+        val all = FeedbackEngine.afterLogging(t, day, profile.preferences(), LocalTime.now().hour)
+        // A tip worth acting on takes the place of "Good meal".
+        val tip = all.firstOrNull { it !is Feedback.KcalLeft && it !is Feedback.OnTarget }
+        celebration.value = Celebration.Meal(tip, proteinG)
     }
 
     fun deleteDrink(id: Long) = viewModelScope.launch { logRepo.deleteDrink(id) }
@@ -116,7 +167,7 @@ class NutritionViewModel(
         viewModelScope.launch {
             val food = foodRepo.addCustom(name, portion, kcal, protein, carbs, fat)
             logRepo.logFood(food, portions)
-            showFeedback()
+            celebrateMeal(protein * portions)
         }
 
     /**

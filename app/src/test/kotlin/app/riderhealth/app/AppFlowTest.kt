@@ -60,101 +60,121 @@ class AppFlowTest {
         }
     }
 
+    private inline fun <reified T : androidx.lifecycle.ViewModel> vm(): T =
+        androidx.lifecycle.ViewModelProvider(rule.activity.viewModelStore, object : androidx.lifecycle.ViewModelProvider.Factory {})[T::class.java]
+
     @Test
     fun setupThenLogFoodAndDrink() {
         // 1 Language
         waitFor("Choose your language")
         snap("o01-language")
         tap("Start")
-        // 2 Age: tap the number to type it
-        waitFor("Your age")
-        snap("o02-age")
-        rule.onNodeWithContentDescription("Your age").performClick()
+        // 2 Name
+        waitFor("Name")
+        rule.onNodeWithContentDescription("Name").performTextInput("Ravi")
+        snap("o02-name")
+        tap("Continue")
+        // 3 Age: tap the number to type it
+        waitFor("Ravi's age")
+        snap("o03-age")
+        rule.onNodeWithContentDescription("Age").performClick()
         rule.onNode(hasSetTextAction()).performTextReplacement("30")
-        snap("o02b-age-typing")
         tap("Continue")
-        // 3 Sex
-        waitFor("Your sex")
+        // 4 Sex
+        waitFor("Ravi's sex")
         tap("Male")
-        snap("o03-sex")
+        snap("o04-sex")
         tap("Continue")
-        // 4 Height, typed
-        waitFor("Your height")
-        snap("o04-height")
-        rule.onNodeWithContentDescription("Your height").performClick()
+        // 5 Height, typed
+        waitFor("Ravi's height")
+        rule.onNodeWithContentDescription("Height").performClick()
         rule.onNode(hasSetTextAction()).performTextReplacement("175")
         tap("Continue")
-        // 5 Weight: the starting 70 kg is kept
-        waitFor("Your weight")
-        snap("o05-weight")
+        // 6 Weight: the starting 70 kg is kept
+        waitFor("Ravi's weight")
+        snap("o06-weight")
         tap("Continue")
-        // 6 Work
-        waitFor("Your work")
+        // 7 Work
+        waitFor("Ravi's work")
         tap("Delivery rider")
-        snap("o06-work")
+        snap("o07-work")
         tap("Continue")
-        // 7 Food and 8 allergies
-        waitFor("Your food")
+        // 8 Food and 9 allergies
+        waitFor("Ravi's food")
         tap("Halal")
-        snap("o07-food")
         tap("Continue")
-        waitFor("Allergies")
-        snap("o08-allergies")
+        waitFor("Ravi's allergies")
         tap("Continue")
-        // 9 Contacts and 10 health: skipped
+        // 10 Contacts and 11 health: skipped
         waitFor("Emergency contacts")
-        snap("o09-contacts")
         tap("Skip")
-        waitFor("Your health")
-        snap("o10-health")
+        waitFor("Ravi's health")
+        snap("o11-health")
         tap("Skip")
-        // 11 Thank you
-        waitFor("Thank you!")
-        snap("o11-thanks")
+        // 12 Thank you
+        waitFor("Thank you, Ravi!")
+        snap("o12-thanks")
         tap("Start")
 
-        // Today screen
-        waitFor("Nothing logged yet")
+        // Today, nothing logged
+        waitFor("Hello, Ravi")
         snap("today-empty")
-        tap("Log food")
-
-        // Search and log a chicken biryani
-        waitFor("Search foods")
+        // Food: search biryani, choose 1 plate, add
+        tap("Meal")
+        waitFor("Log food")
+        waitFor("Popular")
+        snap("food")
         rule.onNode(hasSetTextAction()).performTextInput("biryani")
         waitFor("Chicken biryani")
         tap("Chicken biryani")
-        waitFor("How much did you have?")
+        waitFor("How much?")
+        snap("food-portion")
         tap("Add")
-        waitFor("kcal left")
-        snap("food-feedback")
-        tap("OK")
+        waitFor("Nice")
+        snap("food-celebration")
+        tap("Nice")
+        // New food screen
+        rule.onNodeWithText("New food").performScrollTo().performClick()
+        waitFor("Calories")
+        snap("food-new")
+        rule.onNodeWithContentDescription("Back").performClick()
 
-        // Log a glass of water
+        // Drinks: a glass of water
         tap("Drinks")
         waitFor("Log a drink")
-        rule.onNodeWithText("250 ml", substring = true).performClick()
+        rule.onNodeWithContentDescription("Water").performClick()
         waitFor("Today's drinks")
         snap("drinks")
 
-        // Back to Today: the meal is listed and a score shows
+        // Today: food ring 600 of 2506 kcal = 24%, the meal is listed
         tap("Today")
+        waitFor("24%")
         waitFor("Chicken biryani")
-        waitFor("Score so far")
         snap("today")
+        // Water goal pop-up and the all-done screen
+        val nutrition = vm<app.riderhealth.nutrition.NutritionViewModel>()
+        val today = vm<app.riderhealth.today.TodayViewModel>()
+        rule.runOnUiThread { nutrition.celebration.value = app.riderhealth.nutrition.Celebration.WaterDone(2.1) }
+        waitFor("Water done for today!")
+        snap("today-water-done")
+        tap("Nice")
+        rule.runOnUiThread { today.allDoneNow.value = true }
+        waitFor("All done today, Ravi!")
+        snap("all-done")
+        tap("Keep going")
 
-        // Progress: calendar, then trends
-        tap("Progress")
-        waitFor("Calendar")
-        snap("calendar")
-        // Profile
+        // Profile, and changing one answer
         tap("Profile")
-        waitFor("Your profile")
-        rule.onNode(hasText("BMI: 22.9")).performScrollTo().assertIsDisplayed()
-        // 30-year-old man, 70 kg, 175 cm, rider: 1648.75 × 1.6 = 2638 → 2506 to 2770 kcal.
-        rule.onNode(hasText("Calories: about 2506 to 2770 kcal")).performScrollTo().assertIsDisplayed()
+        waitFor("Ravi")
+        waitFor("175 cm")
         snap("profile")
+        tap("Weight")
+        waitFor("Ravi's weight")
+        snap("profile-edit")
+        tap("Save")
+        waitFor("70 kg")
 
-        // Stage 2. Band tab, not connected
+        // Band tab, not connected, then the pretend band
         tap("Band")
         waitFor("Connect band")
         snap("s2-band-off")
@@ -162,20 +182,29 @@ class AppFlowTest {
         waitFor("Polar Loop")
         waitFor("bpm")
         snap("s2-band-on")
-        // Today: effort ring, and the tiredness card from the pretend history
+        // Today: effort line and the tiredness card from the pretend history
         tap("Today")
-        waitFor("You may be tired today")
+        waitFor("Ravi, take it easy today")
         waitFor("Easy")
         snap("s2-today")
         // Progress with two weeks of pretend history
         tap("Progress")
-        waitFor("Calendar")
+        waitFor("Ravi's progress")
         waitFor("of 25")
         snap("s2-calendar")
         tap("Trends")
         waitFor("Resting heart rate")
         waitFor("bpm")
         snap("s2-trends")
+        tap("Badges")
+        waitFor("First week")
+        snap("s2-badges")
+        // Weekly summary
+        rule.runOnUiThread { today.showWeekForTest() }
+        waitFor("Ravi's week")
+        waitFor("Best day")
+        snap("s2-week")
+        tap("Keep going")
         tap("Today")
         // Heat alert, then the break it starts
         val app = rule.activity.application as RiderHealthApp
@@ -191,16 +220,6 @@ class AppFlowTest {
         waitFor("Start break")
         snap("s2-exhaustion")
         tap("Not now")
-        // Weekly pain check-in from the Today card
-        waitFor("Any pain this week?")
-        rule.onNodeWithText("Any pain this week?").performScrollTo().performClick()
-        waitFor("No pain")
-        tap("Back"); tap("Knees")
-        snap("s2-pain")
-        tap("Continue")
-        waitFor("Stretches")
-        snap("s2-stretches")
-        tap("Done")
-        waitFor("Hello")
+        waitFor("Hello, Ravi")
     }
 }

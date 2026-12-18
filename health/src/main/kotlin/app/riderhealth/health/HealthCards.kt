@@ -17,7 +17,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.SelfImprovement
+import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.outlined.Thermostat
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -121,14 +123,60 @@ private fun InfoLine(icon: androidx.compose.ui.graphics.vector.ImageVector, tint
     }
 }
 
-/** "You may be tired today", shown in the morning when recovery is low. */
+/** "Ravi, take it easy today", shown in the morning when recovery is low. */
 @Composable
-fun TiredCard(modifier: Modifier = Modifier) = NoteCard(Icons.Outlined.Bedtime, stringResource(R.string.hl_tired), HealthColors.BlueTint, HealthColors.BlueBorder, HealthColors.Blue, modifier)
+fun TiredCard(name: String, modifier: Modifier = Modifier) = NoteCard(Icons.Outlined.Bedtime, stringResource(R.string.hl_tired, name), HealthColors.BlueTint, HealthColors.BlueBorder, HealthColors.Blue, modifier)
 
-/** The weekly pain check-in, when it is due. */
+/** One line for effort on Today: a coloured dot and word, heart rate and heat. */
 @Composable
-fun PainDueCard(onClick: () -> Unit, modifier: Modifier = Modifier) =
-    NoteCard(Icons.Outlined.SelfImprovement, stringResource(R.string.hl_pain_title), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary, modifier.clickable(onClick = onClick))
+fun EffortStrip(effort: EffortNow, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(28.dp)).background(c.surface)
+            .border(1.dp, c.outlineVariant, RoundedCornerShape(28.dp)).padding(horizontal = 16.dp).semantics { contentDescription = "Effort" },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(Modifier.size(14.dp).clip(CircleShape).background(effort.level.color()))
+        Text(effort.level.label(), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), modifier = Modifier.weight(1f))
+        effort.heartRate?.let {
+            Icon(Icons.Outlined.FavoriteBorder, null, tint = HealthColors.Red, modifier = Modifier.size(20.dp))
+            Text("$it", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold))
+        }
+        effort.heatIndexC?.let {
+            Icon(Icons.Outlined.Thermostat, null, tint = HealthColors.Orange, modifier = Modifier.size(20.dp))
+            Text("${it.roundToInt()}°", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold))
+        }
+    }
+}
+
+/** One of Today's goal rings: a percentage, or a tick when done. Null means not measured (shown as a dash). */
+@Composable
+fun GoalRing(label: String, progress: Double?, colour: Color) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val p = progress?.toFloat()?.coerceIn(0f, 1f)
+        Ring(p ?: 0f, colour, 96.dp, stroke = 14.dp) {
+            when {
+                p == null -> Text("—", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                p >= 1f -> Icon(Icons.Rounded.Check, null, tint = colour, modifier = Modifier.size(36.dp))
+                else -> Text("${(p * 100).roundToInt()}%", style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp))
+            }
+        }
+        Text(label, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold))
+    }
+}
+
+/** The orange streak chip: flame and "5 days". */
+@Composable
+fun StreakChip(days: Int, modifier: Modifier = Modifier) {
+    Row(
+        modifier.height(40.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFFFDEBDD)).padding(horizontal = 14.dp)
+            .semantics { contentDescription = "Streak" },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(Icons.Outlined.LocalFireDepartment, null, tint = HealthColors.Orange, modifier = Modifier.size(20.dp))
+        Text(if (days == 1) stringResource(R.string.hl_day_one) else stringResource(R.string.hl_days, days), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), color = Color(0xFF9A4410))
+    }
+}
 
 @Composable
 private fun NoteCard(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, bg: Color, border: Color, tint: Color, modifier: Modifier) {

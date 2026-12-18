@@ -43,6 +43,12 @@ import app.riderhealth.profile.OnboardingScreen
 import app.riderhealth.profile.ProfileScreen
 import app.riderhealth.profile.ProfileViewModel
 import app.riderhealth.today.CalendarScreen
+import app.riderhealth.today.AllDoneScreen
+import app.riderhealth.today.BadgesGrid
+import app.riderhealth.today.WeekScreen
+import app.riderhealth.nutrition.CelebrationSheet
+import app.riderhealth.engine.Badge
+import app.riderhealth.engine.DrinkKind
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -63,9 +69,7 @@ import app.riderhealth.health.AlertScreen
 import app.riderhealth.health.BandScreen
 import app.riderhealth.health.BreakScreen
 import app.riderhealth.health.HealthColors
-import app.riderhealth.health.PainCheckScreen
 import app.riderhealth.health.Segmented
-import app.riderhealth.health.StretchesScreen
 import app.riderhealth.health.TrendsScreen
 import app.riderhealth.today.TodayScreen
 import app.riderhealth.today.TodayViewModel
@@ -112,14 +116,20 @@ private fun MainTabs(app: RiderHealthApp, weightUpdatedAt: Long) {
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
     AskForNotifications()
     val nutritionVm: NutritionViewModel = viewModel { NutritionViewModel(app.profileRepo, app.foodRepo, app.logRepo) }
-    val todayVm: TodayViewModel = viewModel { TodayViewModel(app.profileRepo, app.logRepo, app.healthRepo) }
+    val todayVm: TodayViewModel = viewModel {
+        TodayViewModel(app.profileRepo, app.logRepo, app.healthRepo, app.monitor.heatStops, app.getSharedPreferences("engage", android.content.Context.MODE_PRIVATE))
+    }
     val monitor = app.monitor
     val effort by monitor.effort.collectAsState()
     val alert by monitor.alert.collectAsState()
     val onBreak by monitor.onBreak.collectAsState()
-    // Weekly pain check-in: 0 = closed, 1 = "Any pain?", 2 = stretches.
-    var painStep by rememberSaveable { mutableIntStateOf(0) }
-    var painAreas by rememberSaveable { mutableStateOf("") }
+    val name by todayVm.name.collectAsState()
+    val streak by todayVm.streak.collectAsState()
+    val badges by todayVm.badges.collectAsState()
+    val usual by nutritionVm.usual.collectAsState()
+    val celebration by nutritionVm.celebration.collectAsState()
+    val allDone by todayVm.allDoneNow.collectAsState()
+    val week by todayVm.week.collectAsState()
     val profileVm: ProfileViewModel = viewModel(key = "profile") { ProfileViewModel(app.profileRepo) }
 
     Box(Modifier.fillMaxSize()) {
@@ -139,32 +149,33 @@ private fun MainTabs(app: RiderHealthApp, weightUpdatedAt: Long) {
     ) { pad ->
         val m = Modifier.padding(pad)
         when (tab) {
-            Tab.TODAY -> TodayScreen(todayVm, effort, onLogFood = { tab = Tab.FOOD }, onLogDrink = { tab = Tab.DRINKS }, onPainCheck = { painStep = 1 }, modifier = m)
-            Tab.FOOD -> LogFoodScreen(nutritionVm, modifier = m)
+            Tab.TODAY -> TodayScreen(
+                todayVm, effort, usual,
+                onWater = { nutritionVm.logDrink(DrinkKind.WATER) },
+                onChai = { nutritionVm.logDrink(DrinkKind.TEA_WITH_SUGAR) },
+                onMeal = { tab = Tab.FOOD },
+                onUsual = { nutritionVm.logFood(it, 1.0) },
+                modifier = m,
+            )
+            Tab.FOOD -> LogFoodScreen(nutritionVm, name, modifier = m)
             Tab.DRINKS -> DrinksScreen(nutritionVm, modifier = m)
-            Tab.PROGRESS -> ProgressScreen(todayVm, app.healthRepo, modifier = m)
-            Tab.BAND -> BandScreen(monitor, modifier = m)
-            Tab.PROFILE -> ProfileScreen(profileVm, weightUpdatedAt, modifier = m)
+            Tab.PROGRESS -> ProgressScreen(todayVm, app.healthRepo, name, badges, modifier = m)
+            Tab.BAND -> BandScreen(monitor, name, modifier = m)
+            Tab.PROFILE -> ProfileScreen(profileVm, weightUpdatedAt, streak, badges.size, modifier = m)
         }
     }
 
-    // Full-screen layers on top of the tabs: an alert first, then a break, then the pain check-in.
+    celebration?.let { CelebrationSheet(it) { nutritionVm.celebration.value = null } }
+
+    // Full-screen layers on top of the tabs: an alert first, then a break, then the happy screens.
     val s = monitor.settings
     when {
         alert != null -> FullScreen(if (alert == AlertKind.EXHAUSTION) HealthColors.Amber else HealthColors.HeatRed) {
-            AlertScreen(alert!!, s.breakMinutes, s.heatRestMinutes, onStopped = monitor::stoppedForHeat, onStartBreak = { monitor.startBreak() }, onNotNow = monitor::notNow)
+            AlertScreen(alert!!, name, s.breakMinutes, s.heatRestMinutes, onStopped = monitor::stoppedForHeat, onStartBreak = { monitor.startBreak() }, onNotNow = monitor::notNow)
         }
         onBreak != null -> FullScreen(MaterialTheme.colorScheme.background) { BreakScreen(onBreak!!, s.timeScale, onEnd = monitor::endBreak) }
-        painStep == 1 -> FullScreen(MaterialTheme.colorScheme.background) {
-            PainCheckScreen(onClose = { painStep = 0 }, onContinue = { areas ->
-                todayVm.savePain(areas)
-                painAreas = areas.joinToString(",")
-                painStep = if (areas.isEmpty()) 0 else 2
-            })
-        }
-        painStep == 2 -> FullScreen(MaterialTheme.colorScheme.background) {
-            StretchesScreen(painAreas.split(',').filter { it.isNotBlank() }.toSet(), onBack = { painStep = 1 }, onDone = { painStep = 0 })
-        }
+        allDone -> FullScreen(MaterialTheme.colorScheme.primary) { AllDoneScreen(name, streak) { todayVm.allDoneNow.value = false } }
+        week != null -> FullScreen(MaterialTheme.colorScheme.background) { WeekScreen(name, week!!, onClose = todayVm::closeWeek) }
     }
     }
 }
@@ -177,20 +188,20 @@ private fun FullScreen(bg: androidx.compose.ui.graphics.Color, content: @Composa
 
 /** Progress tab: the calendar or the trends, switched at the top. */
 @Composable
-private fun ProgressScreen(todayVm: TodayViewModel, healthRepo: HealthRepository, modifier: Modifier = Modifier) {
-    var trends by rememberSaveable { mutableStateOf(false) }
+private fun ProgressScreen(todayVm: TodayViewModel, healthRepo: HealthRepository, name: String, badges: Set<Badge>, modifier: Modifier = Modifier) {
+    var part by rememberSaveable { mutableIntStateOf(0) }
     val top: @Composable ColumnScope.() -> Unit = {
-        Text(stringResource(R.string.tab_progress), style = MaterialTheme.typography.displaySmall)
+        Text(stringResource(R.string.progress_title, name), style = MaterialTheme.typography.displaySmall)
         Spacer(Modifier.height(16.dp))
-        Segmented(listOf(false to stringResource(R.string.calendar), true to stringResource(R.string.trends)), trends, { trends = it })
+        Segmented(listOf(0 to stringResource(R.string.calendar), 1 to stringResource(R.string.trends), 2 to stringResource(R.string.badges)), part, { part = it })
         Spacer(Modifier.height(12.dp))
     }
-    if (!trends) {
+    if (part == 0) {
         CalendarScreen(todayVm, modifier, top)
     } else {
         Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp)) {
             top()
-            TrendsScreen(healthRepo)
+            if (part == 1) TrendsScreen(healthRepo) else BadgesGrid(badges)
         }
     }
 }
