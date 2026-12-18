@@ -44,6 +44,7 @@ dependencies {
     implementation(project(":nutrition"))
     implementation(project(":today"))
     implementation(project(":health"))
+    implementation(project(":ridermode"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)

@@ -72,6 +72,7 @@ fun TodayScreen(
     onMeal: () -> Unit,
     onUsual: (FoodEntity) -> Unit,
     modifier: Modifier = Modifier,
+    top: @Composable () -> Unit = {},
 ) {
     val name by vm.name.collectAsState()
     val goals by vm.goals.collectAsState()
@@ -90,6 +91,7 @@ fun TodayScreen(
             if (streak > 0) StreakChip(streak)
         }
         Spacer(Modifier.height(16.dp))
+        top()
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surface)
                 .border(1.dp, c.outlineVariant, RoundedCornerShape(24.dp)).padding(vertical = 18.dp, horizontal = 6.dp),

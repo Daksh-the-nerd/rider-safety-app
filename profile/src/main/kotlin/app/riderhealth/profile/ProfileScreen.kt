@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.MonitorWeight
 import androidx.compose.material.icons.outlined.NoFood
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Phone
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.TwoWheeler
@@ -55,7 +56,7 @@ import app.riderhealth.engine.WorkType
 
 /** The profile: the rider's answers in one list. Tap a line to change it, one question at a time. */
 @Composable
-fun ProfileScreen(vm: ProfileViewModel, weightUpdatedAt: Long, streakDays: Int, badges: Int, modifier: Modifier = Modifier) {
+fun ProfileScreen(vm: ProfileViewModel, weightUpdatedAt: Long, streakDays: Int, badges: Int, modifier: Modifier = Modifier, onSafetyLog: (() -> Unit)? = null) {
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     editing?.let { e ->
         EditQuestionScreen(vm, Step.valueOf(e), onClose = { editing = null }, modifier = modifier)
@@ -114,6 +115,10 @@ fun ProfileScreen(vm: ProfileViewModel, weightUpdatedAt: Long, streakDays: Int, 
             rows.forEachIndexed { i, (r, step) ->
                 if (i > 0) HorizontalDivider(color = c.outlineVariant)
                 ProfileRow(r.first, r.second, r.third) { editing = step.name }
+            }
+            if (onSafetyLog != null) {
+                HorizontalDivider(color = c.outlineVariant)
+                ProfileRow(Icons.Outlined.Shield, stringResource(R.string.profile_safety_log), "", onSafetyLog)
             }
         }
         Spacer(Modifier.height(24.dp))

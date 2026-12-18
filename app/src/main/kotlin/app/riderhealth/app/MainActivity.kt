@@ -73,6 +73,18 @@ import app.riderhealth.health.Segmented
 import app.riderhealth.health.TrendsScreen
 import app.riderhealth.today.TodayScreen
 import app.riderhealth.today.TodayViewModel
+import app.riderhealth.ridermode.AlertedScreen
+import app.riderhealth.ridermode.CountdownScreen
+import app.riderhealth.ridermode.MapScreen
+import app.riderhealth.ridermode.OnShiftScreen
+import app.riderhealth.ridermode.SafetyLogScreen
+import app.riderhealth.ridermode.SafetyUi
+import app.riderhealth.ridermode.ShiftDoneScreen
+import app.riderhealth.ridermode.SosRed
+import app.riderhealth.ridermode.StartShiftCard
+import app.riderhealth.engine.EffortLevel
+import android.content.pm.ApplicationInfo
+import app.riderhealth.health.R as HealthR
 
 private enum class Tab(val label: Int, val icon: ImageVector) {
     TODAY(R.string.tab_today, Icons.Filled.Home),
@@ -131,6 +143,23 @@ private fun MainTabs(app: RiderHealthApp, weightUpdatedAt: Long) {
     val allDone by todayVm.allDoneNow.collectAsState()
     val week by todayVm.week.collectAsState()
     val profileVm: ProfileViewModel = viewModel(key = "profile") { ProfileViewModel(app.profileRepo) }
+    val shifts = app.shifts
+    val shift by shifts.shift.collectAsState()
+    val safetyUi by shifts.ui.collectAsState()
+    val shiftDone by shifts.done.collectAsState()
+    val summary by todayVm.summary.collectAsState()
+    val todayHealth by todayVm.todayHealth.collectAsState()
+    var showMap by rememberSaveable { mutableStateOf(false) }
+    var showLog by rememberSaveable { mutableStateOf(false) }
+    val debug = (app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    // Start shift asks Android for location, texts and notices, then starts either way.
+    val askThenStart = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { shifts.startShift() }
+    val startShift = {
+        val perms = mutableListOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.SEND_SMS)
+        if (Build.VERSION.SDK_INT >= 33) perms += Manifest.permission.POST_NOTIFICATIONS
+        runCatching { askThenStart.launch(perms.toTypedArray()) }.onFailure { shifts.startShift() }
+        Unit
+    }
 
     Box(Modifier.fillMaxSize()) {
     Scaffold(
@@ -149,19 +178,31 @@ private fun MainTabs(app: RiderHealthApp, weightUpdatedAt: Long) {
     ) { pad ->
         val m = Modifier.padding(pad)
         when (tab) {
-            Tab.TODAY -> TodayScreen(
+            Tab.TODAY -> if (shift != null) {
+                OnShiftScreen(
+                    name, shift!!, monitor.feelsLikeC, debug,
+                    onSos = shifts::sos, onMap = { showMap = true }, onEnd = shifts::endShift, onPretendCrash = shifts::pretendCrash, modifier = m,
+                )
+            } else TodayScreen(
                 todayVm, effort, usual,
                 onWater = { nutritionVm.logDrink(DrinkKind.WATER) },
                 onChai = { nutritionVm.logDrink(DrinkKind.TEA_WITH_SUGAR) },
                 onMeal = { tab = Tab.FOOD },
                 onUsual = { nutritionVm.logFood(it, 1.0) },
                 modifier = m,
+                top = { StartShiftCard(startShift); Spacer(Modifier.height(16.dp)) },
             )
             Tab.FOOD -> LogFoodScreen(nutritionVm, name, modifier = m)
             Tab.DRINKS -> DrinksScreen(nutritionVm, modifier = m)
             Tab.PROGRESS -> ProgressScreen(todayVm, app.healthRepo, name, badges, modifier = m)
             Tab.BAND -> BandScreen(monitor, name, modifier = m)
-            Tab.PROFILE -> ProfileScreen(profileVm, weightUpdatedAt, streak, badges.size, modifier = m)
+            Tab.PROFILE -> if (showLog) {
+                BackHandler { showLog = false }
+                val shiftList by app.safetyRepo.shifts.collectAsState(initial = emptyList())
+                val events by app.safetyRepo.events.collectAsState(initial = emptyList())
+                var number by rememberSaveable { mutableStateOf(shifts.testNumber) }
+                SafetyLogScreen(name, shiftList, events, number, { number = it; shifts.testNumber = it }, onBack = { showLog = false }, modifier = m)
+            } else ProfileScreen(profileVm, weightUpdatedAt, streak, badges.size, modifier = m, onSafetyLog = { showLog = true })
         }
     }
 
@@ -170,6 +211,23 @@ private fun MainTabs(app: RiderHealthApp, weightUpdatedAt: Long) {
     // Full-screen layers on top of the tabs: an alert first, then a break, then the happy screens.
     val s = monitor.settings
     when {
+        safetyUi is SafetyUi.Countdown -> FullScreen(SosRed) {
+            CountdownScreen(name, (safetyUi as SafetyUi.Countdown).secondsLeft, shifts.settings.countdownSeconds, onOk = shifts::imOk, onHelp = shifts::getHelpNow)
+        }
+        safetyUi is SafetyUi.Alerted -> FullScreen(MaterialTheme.colorScheme.background) { AlertedScreen(safetyUi as SafetyUi.Alerted, onSafe = shifts::safeNow) }
+        shiftDone != null -> FullScreen(MaterialTheme.colorScheme.background) {
+            val level = when (effort.level) {
+                EffortLevel.EASY -> HealthR.string.hl_effort_easy
+                EffortLevel.HARD -> HealthR.string.hl_effort_hard
+                EffortLevel.TOO_HARD -> HealthR.string.hl_effort_too_hard
+                EffortLevel.NO_BAND -> HealthR.string.hl_effort_no_band
+            }
+            ShiftDoneScreen(name, shiftDone!!, todayHealth?.breaksTaken ?: 0, summary.waterMl / 1000.0, stringResource(level), onDone = shifts::closeDone)
+        }
+        showMap && shift != null -> FullScreen(MaterialTheme.colorScheme.background) {
+            BackHandler { showMap = false }
+            MapScreen(shift!!.lat, shift!!.lon, onBack = { showMap = false }, showMap = !isRobolectric())
+        }
         alert != null -> FullScreen(if (alert == AlertKind.EXHAUSTION) HealthColors.Amber else HealthColors.HeatRed) {
             AlertScreen(alert!!, name, s.breakMinutes, s.heatRestMinutes, onStopped = monitor::stoppedForHeat, onStartBreak = { monitor.startBreak() }, onNotNow = monitor::notNow)
         }
@@ -179,6 +237,8 @@ private fun MainTabs(app: RiderHealthApp, weightUpdatedAt: Long) {
     }
     }
 }
+
+private fun isRobolectric() = Build.FINGERPRINT == "robolectric"
 
 @Composable
 private fun FullScreen(bg: androidx.compose.ui.graphics.Color, content: @Composable () -> Unit) {

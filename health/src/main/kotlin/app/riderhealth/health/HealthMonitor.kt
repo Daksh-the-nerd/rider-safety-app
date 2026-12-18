@@ -178,6 +178,9 @@ class HealthMonitor(
 
     @Volatile private var weatherHeatIndex: Double? = null
 
+    /** "Feels like" temperature right now: the pretend weather with the pretend band, else Open-Meteo. */
+    val feelsLikeC: Double? get() = heatIndexNow
+
     private var stepCarry = 0.0
     private suspend fun onSample(x: BandSample, age: Int) {
         _latest.value = x

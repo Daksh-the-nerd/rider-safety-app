@@ -19,6 +19,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import app.riderhealth.engine.AlertKind
+import app.riderhealth.ridermode.Place
+import app.riderhealth.ridermode.PlaceKind
+import app.riderhealth.ridermode.Places
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
@@ -226,5 +229,46 @@ class AppFlowTest {
         snap("s2-exhaustion")
         tap("Not now")
         waitFor("Hello, Ravi")
+
+        // Stage 3: Rider mode. Start shift goes straight to the shift screen.
+        waitFor("Start shift")
+        snap("s3-01-today")
+        tap("Start shift")
+        rule.runOnUiThread { if (app.shifts.shift.value == null) app.shifts.startShift() }
+        waitFor("Ravi, on shift")
+        snap("s3-02-on-shift")
+        Places.forTest = listOf(
+            Place("ENOC petrol station", 25.205, 55.271, setOf(PlaceKind.SHADE, PlaceKind.WATER), 350),
+        )
+        tap("Shade & water")
+        waitFor("Go there")
+        snap("s3-03-map")
+        rule.onNodeWithContentDescription("Back").performClick()
+        waitFor("Ravi, on shift")
+        // A crash check: the countdown, then help
+        rule.runOnUiThread { app.shifts.pretendCrash() }
+        waitFor("are you OK?")
+        snap("s3-04-are-you-ok")
+        tap("Get help now")
+        waitFor("Call 998")
+        snap("s3-05-alerted")
+        tapInPage("I'm safe now")
+        waitFor("Ravi, on shift")
+        // A crash check that the rider cancels
+        rule.runOnUiThread { app.shifts.pretendCrash() }
+        waitFor("I'm OK")
+        tap("I'm OK")
+        waitFor("Ravi, on shift")
+        tapInPage("End shift")
+        waitFor("Shift done, Ravi!")
+        snap("s3-06-shift-done")
+        tap("Done")
+        waitFor("Start shift")
+        // The safety log, from the profile
+        tap("Profile")
+        tapInPage("Safety log")
+        waitFor("Ravi's safety log")
+        waitFor("Pretend crash")
+        snap("s3-07-safety-log")
     }
 }

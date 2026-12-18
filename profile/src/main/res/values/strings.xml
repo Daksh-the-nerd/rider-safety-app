@@ -74,4 +74,5 @@
     <string name="weight_check">Time for a weight check</string>
     <string name="streak_days">%1$d days</string>
     <string name="streak_one">1 day</string>
+    <string name="profile_safety_log">Safety log</string>
 </resources>
