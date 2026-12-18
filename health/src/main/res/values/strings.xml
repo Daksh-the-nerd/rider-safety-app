@@ -45,11 +45,13 @@
     <string name="hl_day_one">1 day</string>
     <string name="hl_live">Live from the band</string>
     <string name="hl_skin_temp">Skin temperature</string>
-    <string name="hl_steps">Steps today</string>
-    <string name="hl_kcal_burned">Burned today</string>
-    <string name="hl_worn_today">Worn today</string>
-    <string name="hl_signal">Signal</string>
-    <string name="hl_signal_strong">Strong</string>
-    <string name="hl_signal_ok">OK</string>
-    <string name="hl_signal_weak">Weak</string>
+    <string name="hl_hrv">HRV (recovery)</string>
+    <string name="hl_breathing">Breathing rate</string>
+    <string name="hl_per_min">/min</string>
+    <string name="hl_skin_change">Skin temp change</string>
+    <string name="hl_heart_load">Heart load</string>
+    <string name="hl_stress">Stress</string>
+    <string name="hl_stress_low">Low</string>
+    <string name="hl_stress_medium">Medium</string>
+    <string name="hl_stress_high">High</string>
 </resources>

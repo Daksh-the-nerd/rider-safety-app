@@ -21,6 +21,8 @@ import app.riderhealth.engine.EffortNow
 import app.riderhealth.engine.HealthSettings
 import app.riderhealth.engine.HeatIndex
 import app.riderhealth.engine.HeartRate
+import app.riderhealth.engine.BodyEstimates
+import app.riderhealth.engine.EffortLevel
 import app.riderhealth.engine.Sex
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -42,7 +44,7 @@ import kotlin.math.roundToInt
 enum class BandSource { NONE, PRETEND }
 
 /** What the band has added up today. */
-data class BandToday(val wornMinutes: Int, val kcalBurned: Int)
+data class BandToday(val wornMinutes: Int, val kcalBurned: Int, val highestHr: Int?, val sweatLitres: Double)
 
 /** A break the rider is on now. */
 data class OnBreak(val startMs: Long, val lengthMinutes: Int)
@@ -89,14 +91,27 @@ class HealthMonitor(
         val kcal = if (p == null) 0.0 else worn.sumOf {
             HeartRate.kcalPerMinute(it.heartRate!!, p.ageYears, p.weightKg, runCatching { Sex.valueOf(p.sex) }.getOrDefault(Sex.MALE))
         }
-        BandToday(worn.size, kcal.roundToInt())
-    }.stateIn(scope, SharingStarted.Eagerly, BandToday(0, 0))
+        val hi = heatIndexNow
+        val sweat = worn.sumOf { BodyEstimates.sweatLitresPerHour(runCatching { EffortLevel.valueOf(it.level) }.getOrDefault(EffortLevel.EASY), hi) / 60 }
+        BandToday(worn.size, kcal.roundToInt(), worn.maxOfOrNull { it.heartRate!! }, sweat)
+    }.stateIn(scope, SharingStarted.Eagerly, BandToday(0, 0, null, 0.0))
+
+    /** Resting heart rate and normal morning recovery, from the last 7 days. */
+    private val _normal = MutableStateFlow<Pair<Int?, Double?>>(null to null)
+    val normal: StateFlow<Pair<Int?, Double?>> = _normal.asStateFlow()
+
+    /** The rider's own skin temperature at the start of wearing, once learned. */
+    val skinBaseline: Double? get() = engine?.skinBaselineC
 
     /** Times "I have stopped" was tapped on a heat alert (for the Cool head badge). */
     val heatStops = MutableStateFlow(prefs.getInt(KEY_HEAT_STOPS, 0))
 
     /** A short message for the Band screen, for example when no band was found. */
     val notice = MutableStateFlow<String?>(null)
+
+    /** The rider's age, for maximum heart rate. */
+    var ageYears: Int = 30
+        private set
 
     private var job: Job? = null
     private var engine: AlertEngine? = null
@@ -131,6 +146,7 @@ class HealthMonitor(
         job = scope.launch {
             val profile = profileRepo.profile.first { it != null }!!
             val age = profile.ageYears
+            ageYears = age
             withContext(Dispatchers.IO) { fillPretendHistory(age) }
             engine = AlertEngine(age, settings)
             PretendBand(scenario, clock).samples().collect { sample -> onSample(sample, age) }
@@ -190,6 +206,7 @@ class HealthMonitor(
         restingCache?.takeIf { it.first == today }?.let { return it.second }
         val from = LocalDate.now().minusDays(7).toString()
         val days = healthRepo.daysBetween(from, LocalDate.now().minusDays(1).toString()).first().values.toList()
+        _normal.value = days.mapNotNull { it.restingHr }.minOrNull() to days.mapNotNull { it.morningHrv }.takeIf { it.isNotEmpty() }?.average()
         return DayHealthCalc.restingHr(days, settings).also { restingCache = today to it }
     }
 

@@ -65,6 +65,9 @@ class PretendBand(private val scenario: StateFlow<Scenario>, private val clock: 
                     hrvMs = if (worn) hrv + 2 * wobble else null,
                     skinTempC = if (worn) skin else null,
                     worn = worn,
+                    breathsPerMin = if (!worn) null else when (current) {
+                        Scenario.NORMAL -> 16.0; Scenario.HOT -> 22.0; Scenario.EXHAUSTED -> 27.0; Scenario.BAND_OFF -> 0.0
+                    } + wobble,
                 ),
             )
             t++; since++

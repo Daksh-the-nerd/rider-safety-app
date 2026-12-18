@@ -11,7 +11,37 @@ data class BandSample(
     val hrvMs: Double?,
     val skinTempC: Double?,
     val worn: Boolean,
+    /** Breaths a minute, worked out from the beat-to-beat heart signal. */
+    val breathsPerMin: Double? = null,
 )
+
+enum class StressLevel { LOW, MEDIUM, HIGH }
+
+/** Estimates shown on the Band page. Starting values, listed in the "things to confirm" doc. */
+object BodyEstimates {
+    /** Stress from recovery (HRV) compared with the rider's own normal: 90% or more low, 70 to 90% medium, below 70% high. */
+    fun stress(hrvMs: Double?, normalHrvMs: Double?): StressLevel? {
+        val hrv = hrvMs ?: return null
+        val normal = normalHrvMs ?: 45.0
+        val r = hrv / normal
+        return when {
+            r >= 0.9 -> StressLevel.LOW
+            r >= 0.7 -> StressLevel.MEDIUM
+            else -> StressLevel.HIGH
+        }
+    }
+
+    /** Sweat lost per hour (litres) by effort, half as much again when the heat index is 32 °C or more. */
+    fun sweatLitresPerHour(level: EffortLevel, heatIndexC: Double?, s: HealthSettings = HealthSettings.PLACEHOLDER): Double {
+        val base = when (level) {
+            EffortLevel.EASY -> 0.3
+            EffortLevel.HARD -> 0.6
+            EffortLevel.TOO_HARD -> 1.0
+            EffortLevel.NO_BAND -> 0.0
+        }
+        return base * if (heatIndexC != null && heatIndexC >= s.hotHeatIndexC) 1.5 else 1.0
+    }
+}
 
 enum class EffortLevel { EASY, HARD, TOO_HARD, NO_BAND }
 

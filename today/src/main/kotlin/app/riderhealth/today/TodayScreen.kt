@@ -100,7 +100,7 @@ fun TodayScreen(
             GoalRing(stringResource(R.string.t2_breaks), goals?.breaks, c.primary)
         }
         Spacer(Modifier.height(18.dp))
-        Text(stringResource(R.string.meals_today), style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp))
+        Text(stringResource(R.string.t2_add_today), style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp))
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             QuickTile(stringResource(R.string.t2_add_water), Icons.Outlined.WaterDrop, AppColors.Water, Modifier.weight(1f), onWater)

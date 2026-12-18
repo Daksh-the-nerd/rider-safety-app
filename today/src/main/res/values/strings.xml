@@ -67,4 +67,5 @@
     <string name="t2_add_meal">Add meal</string>
     <string name="t2_add">Add</string>
     <string name="t2_eaten">Eaten today</string>
+    <string name="t2_add_today">Add today\'s food</string>
 </resources>
