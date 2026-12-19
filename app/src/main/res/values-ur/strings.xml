@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-draft translation: to be checked by a native speaker. -->
+<resources>
+    <string name="app_name">رائیڈر ہیلتھ</string>
+    <string name="tab_today">آج</string>
+    <string name="tab_food">کھانا</string>
+    <string name="tab_drinks">مشروبات</string>
+    <string name="tab_progress">پیش رفت</string>
+    <string name="tab_band">بینڈ</string>
+    <string name="calendar">کیلنڈر</string>
+    <string name="trends">رجحانات</string>
+    <string name="tab_profile">پروفائل</string>
+    <string name="progress_title">%1$s کی پیش رفت</string>
+    <string name="badges">بیج</string>
+</resources>

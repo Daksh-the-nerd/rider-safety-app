@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-draft translation: to be checked by a native speaker. -->
+<resources>
+    <string name="app_name">صحة السائق</string>
+    <string name="tab_today">اليوم</string>
+    <string name="tab_food">الطعام</string>
+    <string name="tab_drinks">المشروبات</string>
+    <string name="tab_progress">التقدم</string>
+    <string name="tab_band">السوار</string>
+    <string name="calendar">التقويم</string>
+    <string name="trends">الاتجاهات</string>
+    <string name="tab_profile">الملف</string>
+    <string name="progress_title">تقدم %1$s</string>
+    <string name="badges">الشارات</string>
+</resources>

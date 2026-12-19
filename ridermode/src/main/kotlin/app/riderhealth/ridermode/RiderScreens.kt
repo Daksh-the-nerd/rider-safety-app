@@ -151,20 +151,19 @@ fun OnShiftScreen(
         Spacer(Modifier.height(18.dp))
         SosButton(onHolding = { holding = it }, onSos = onSos, modifier = Modifier.align(Alignment.CenterHorizontally))
         Spacer(Modifier.height(18.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(
-                onClick = onMap, modifier = Modifier.weight(1f).heightIn(min = 60.dp), shape = RoundedCornerShape(50),
-                border = androidx.compose.foundation.BorderStroke(2.dp, c.outlineVariant), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp),
-            ) {
-                Icon(Icons.Outlined.Map, null, tint = c.primary, modifier = Modifier.size(22.dp))
-                Spacer(Modifier.size(6.dp))
-                Text(stringResource(R.string.rm_shade_water), style = MaterialTheme.typography.labelLarge, color = c.onSurface, maxLines = 1, softWrap = false)
-            }
-            Button(
-                onClick = onEnd, modifier = Modifier.weight(1f).heightIn(min = 60.dp), shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(containerColor = Dark, contentColor = Color.White),
-            ) { Text(stringResource(R.string.rm_end_shift), style = MaterialTheme.typography.labelLarge, maxLines = 1) }
+        OutlinedButton(
+            onClick = onMap, modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp), shape = RoundedCornerShape(50),
+            border = androidx.compose.foundation.BorderStroke(2.dp, c.outlineVariant),
+        ) {
+            Icon(Icons.Outlined.Map, null, tint = c.primary)
+            Spacer(Modifier.size(8.dp))
+            Text(stringResource(R.string.rm_shade_water), style = MaterialTheme.typography.labelLarge, color = c.onSurface)
         }
+        Spacer(Modifier.height(10.dp))
+        Button(
+            onClick = onEnd, modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp), shape = RoundedCornerShape(50),
+            colors = ButtonDefaults.buttonColors(containerColor = Dark, contentColor = Color.White),
+        ) { Text(stringResource(R.string.rm_end_shift), style = MaterialTheme.typography.labelLarge) }
         if (showTestTools) {
             Spacer(Modifier.height(10.dp))
             BigOutlinedButton(stringResource(R.string.rm_pretend_crash), onClick = onPretendCrash)
@@ -180,7 +179,7 @@ private fun AddTile(label: String, icon: ImageVector, colour: Color, modifier: M
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         Icon(icon, null, tint = Color.White, modifier = Modifier.size(28.dp))
-        Text(label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), color = Color.White, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), color = Color.White, textAlign = TextAlign.Center, maxLines = 2)
     }
 }
 
@@ -459,11 +458,12 @@ private fun LogRow(icon: ImageVector, colour: Color, title: String, sub: String,
     }
 }
 
+@Composable
 private fun day(ms: Long): String {
     val d = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalDate()
     return when (d) {
-        LocalDate.now() -> "Today"
-        LocalDate.now().minusDays(1) -> "Yesterday"
+        LocalDate.now() -> stringResource(R.string.rm_today)
+        LocalDate.now().minusDays(1) -> stringResource(R.string.rm_yesterday)
         else -> d.format(DateTimeFormatter.ofPattern("d MMM"))
     }
 }

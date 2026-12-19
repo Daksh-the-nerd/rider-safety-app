@@ -10,7 +10,7 @@
     <string name="rm_sos">SOS</string>
     <string name="rm_hold">Hold 3 s</string>
     <string name="rm_keep_holding">Keep holding</string>
-    <string name="rm_shade_water">Shade &amp; water</string>
+    <string name="rm_shade_water">Find Rest or Water Station</string>
     <string name="rm_end_shift">End shift</string>
     <string name="rm_pretend_crash">Pretend crash</string>
     <string name="rm_are_you_ok">%1$s,\nare you OK?</string>
@@ -60,4 +60,6 @@
     <string name="rm_add_water">Add water</string>
     <string name="rm_add_chai">Add chai</string>
     <string name="rm_add_meal">Add meal</string>
+    <string name="rm_today">Today</string>
+    <string name="rm_yesterday">Yesterday</string>
 </resources>

@@ -1,5 +1,7 @@
 package app.riderhealth.nutrition
 
+import app.riderhealth.data.displayName
+import app.riderhealth.data.displayFoodName
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,6 +27,8 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material3.Icon
@@ -70,7 +74,13 @@ fun LogFoodScreen(vm: NutritionViewModel, name: String, modifier: Modifier = Mod
     val popular by vm.popular.collectAsState()
     var picked by remember { mutableStateOf<FoodEntity?>(null) }
     var addingOwn by rememberSaveable { mutableStateOf(false) }
+    var mode by rememberSaveable { mutableStateOf("") }
     val c = MaterialTheme.colorScheme
+
+    when (mode) {
+        "voice" -> { VoiceLogScreen(vm, name, onClose = { mode = "" }, modifier = modifier); return }
+        "photo" -> { PhotoLogScreen(vm, name, onSearch = { mode = "" }, onClose = { mode = "" }, modifier = modifier); return }
+    }
 
     if (addingOwn) {
         NewFoodScreen(onBack = { addingOwn = false }, onSave = { n, portion, kcal, protein ->
@@ -84,6 +94,11 @@ fun LogFoodScreen(vm: NutritionViewModel, name: String, modifier: Modifier = Mod
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp)) {
         Text(stringResource(R.string.n2_log_food), style = MaterialTheme.typography.displaySmall)
         Spacer(Modifier.height(16.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            BigTile(stringResource(R.string.n4_say_it), Icons.Outlined.Mic, c.primary, Modifier.weight(1f)) { mode = "voice" }
+            BigTile(stringResource(R.string.n4_take_photo), Icons.Outlined.PhotoCamera, Color(0xFFE8772E), Modifier.weight(1f)) { mode = "photo" }
+        }
+        Spacer(Modifier.height(14.dp))
         Row(
             Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(28.dp)).background(c.surface)
                 .border(2.dp, if (query.isNotEmpty()) c.primary else c.outlineVariant, RoundedCornerShape(28.dp)).padding(horizontal = 18.dp),
@@ -133,6 +148,17 @@ fun LogFoodScreen(vm: NutritionViewModel, name: String, modifier: Modifier = Mod
 }
 
 @Composable
+private fun BigTile(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, colour: Color, modifier: Modifier, onClick: () -> Unit) {
+    Column(
+        modifier.height(104.dp).clip(RoundedCornerShape(26.dp)).background(colour).clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(icon, null, tint = Color.White, modifier = Modifier.size(34.dp))
+        Text(label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), color = Color.White)
+    }
+}
+
+@Composable
 private fun FoodTile(f: FoodEntity, colour: Color, modifier: Modifier, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Column(
@@ -143,7 +169,7 @@ private fun FoodTile(f: FoodEntity, colour: Color, modifier: Modifier, onClick: 
         Box(Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(colour), contentAlignment = Alignment.Center) {
             Icon(Icons.Outlined.Restaurant, null, tint = Color.White, modifier = Modifier.size(26.dp))
         }
-        Text(f.name, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.heightIn(min = 48.dp))
+        Text(f.displayName(), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.heightIn(min = 48.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("${f.kcal.roundToInt()} kcal", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, modifier = Modifier.weight(1f))
             Box(Modifier.size(34.dp).clip(CircleShape).background(c.primary), contentAlignment = Alignment.Center) {
@@ -161,7 +187,7 @@ private fun FoodRow(f: FoodEntity, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(f.name, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold))
+            Text(f.displayName(), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold))
             Text("${f.portion} · ${f.kcal.roundToInt()} kcal", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
         }
         Box(Modifier.size(40.dp).clip(CircleShape).background(c.primaryContainer), contentAlignment = Alignment.Center) {
@@ -181,7 +207,7 @@ private fun PortionSheet(f: FoodEntity, onFavourite: () -> Unit, onAdd: (Double)
             Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(FoodColours[0]), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.Restaurant, null, tint = Color.White, modifier = Modifier.size(30.dp))
             }
-            Text(f.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            Text(f.displayName(), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
             IconButton(onFavourite) {
                 Icon(if (f.isFavourite) Icons.Rounded.Star else Icons.Rounded.StarOutline, stringResource(R.string.n2_favourite), tint = c.primary)
             }

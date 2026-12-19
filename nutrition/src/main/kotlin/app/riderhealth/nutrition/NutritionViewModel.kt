@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.riderhealth.data.DateKeys
 import app.riderhealth.data.FoodEntity
+import app.riderhealth.data.SpokenFoodParser
+import app.riderhealth.data.SpokenItem
 import app.riderhealth.data.FoodRepository
 import app.riderhealth.data.FoodRules
 import app.riderhealth.data.LogRepository
@@ -95,6 +97,25 @@ class NutritionViewModel(
     val usual: StateFlow<List<FoodEntity>> = combine(favourites, recents, popular) { f, r, p ->
         (f + r + p).distinctBy { it.id }.take(2)
     }.stateIn(viewModelScope, started, emptyList())
+
+    val allFoods: StateFlow<List<FoodEntity>> = foodRepo.allFoods.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    private var parser: Pair<Int, SpokenFoodParser>? = null
+
+    /** Foods and drinks in what the rider said, in any of the four languages. */
+    fun understand(text: String): List<SpokenItem> {
+        val foods = allFoods.value
+        val p = parser?.takeIf { it.first == foods.size }?.second ?: SpokenFoodParser(foods, foodRepo.names).also { parser = foods.size to it }
+        return p.parse(text)
+    }
+
+    /** Logs everything the rider confirmed after speaking or taking a photo. */
+    fun logAll(items: List<SpokenItem>) = viewModelScope.launch {
+        for (it in items) {
+            if (it.portions <= 0) continue
+            it.food?.let { f -> logFood(f, it.portions).join() }
+            it.drink?.let { d -> repeat(maxOf(1, Math.round(it.portions).toInt())) { logDrink(DrinkKind.valueOf(d)).join() } }
+        }
+    }
 
     /** The pop-up to show after logging, or null. */
     val celebration = MutableStateFlow<Celebration?>(null)

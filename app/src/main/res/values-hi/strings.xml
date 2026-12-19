@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-draft translation: to be checked by a native speaker. -->
+<resources>
+    <string name="app_name">राइडर हेल्थ</string>
+    <string name="tab_today">आज</string>
+    <string name="tab_food">खाना</string>
+    <string name="tab_drinks">पेय</string>
+    <string name="tab_progress">प्रगति</string>
+    <string name="tab_band">बैंड</string>
+    <string name="calendar">कैलेंडर</string>
+    <string name="trends">रुझान</string>
+    <string name="tab_profile">प्रोफ़ाइल</string>
+    <string name="progress_title">%1$s की प्रगति</string>
+    <string name="badges">बैज</string>
+</resources>

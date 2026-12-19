@@ -44,6 +44,12 @@ class FoodRepository(private val context: Context, private val db: AppDatabase) 
 
     suspend fun get(id: String) = dao.get(id)
 
+    /** Hindi, Urdu and Arabic food names (and words for voice logging), loaded once. */
+    val names: FoodNames by lazy {
+        runCatching { FoodNames.parse(context.assets.open("food_names.json").bufferedReader().use { it.readText() }) }
+            .getOrDefault(FoodNames.EMPTY).also { FoodNames.current = it }
+    }
+
     suspend fun setFavourite(id: String, favourite: Boolean) = dao.setFavourite(id, favourite)
 
     /** Adds a food the person describes themselves. Values are their own estimate. */

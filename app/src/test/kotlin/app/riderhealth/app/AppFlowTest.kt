@@ -3,6 +3,7 @@ package app.riderhealth.app
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -23,6 +24,8 @@ import app.riderhealth.ridermode.Place
 import app.riderhealth.ridermode.PlaceKind
 import app.riderhealth.ridermode.Places
 import app.riderhealth.ridermode.RtaRestAreas
+import app.riderhealth.nutrition.VoiceForTest
+import app.riderhealth.nutrition.PhotoForTest
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
@@ -247,7 +250,7 @@ class AppFlowTest {
         RtaRestAreas.forTest = listOf(
             Place("Business Bay Metro Station", 25.1912, 55.2603, setOf(PlaceKind.REST, PlaceKind.SHADE, PlaceKind.WATER), 0, rta = true, summerOnly = true),
         )
-        tap("Shade & water")
+        tap("Find Rest or Water Station")
         waitFor("Go there")
         waitFor("RTA rest area")
         snap("s3-03-map")
@@ -278,5 +281,33 @@ class AppFlowTest {
         waitFor("Ravi's safety log")
         waitFor("Pretend crash")
         snap("s3-07-safety-log")
+
+        // Stage 4: say what was eaten, then a food photo
+        rule.onNodeWithContentDescription("Back").performClick()
+        tap("Today")
+        rule.onAllNodes(hasText("Food") and androidx.compose.ui.test.hasClickAction()).onLast().performClick()
+        waitFor("Say it")
+        snap("s4-01-food")
+        VoiceForTest.heard = "2 roti, dal and chai"
+        tap("Say it")
+        waitFor("2 roti, dal and chai")
+        snap("s4-02-listening")
+        tap("Done")
+        waitFor("Ravi ate")
+        waitFor("Roti / chapati")
+        snap("s4-03-ravi-ate")
+        tap("Add all")
+        waitFor("Say it")
+        PhotoForTest.labels = listOf("Rice", "Food")
+        tap("Take photo")
+        waitFor("Ravi, what is this?")
+        waitFor("Chicken biryani")
+        snap("s4-04-photo")
+        rule.onNodeWithText("Add ·", substring = true).performClick()
+        rule.waitForIdle()
+        // Logging may finish the day's food goal and show a celebration instead.
+        rule.waitUntil(10_000) { listOf("Say it", "All done today", "Good meal").any { rule.onAllNodesWithText(it, substring = true).fetchSemanticsNodes().isNotEmpty() } }
+        VoiceForTest.heard = null
+        PhotoForTest.labels = null
     }
 }

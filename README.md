@@ -7,7 +7,7 @@ and gives a daily health score. Later stages add the band, health alerts and Rid
 
 Design specs are in [`docs/`](docs): `nutrition-spec.md`, `band-and-health-spec.md`, `crash-detection-spec.md`.
 
-## Status: stages 1, 2 and 3 done
+## Status: stages 1 to 4 done
 
 | Stage | What | Status |
 |---|---|---|
@@ -15,7 +15,7 @@ Design specs are in [`docs/`](docs): `nutrition-spec.md`, `band-and-health-spec.
 | 1b | Food search, portions, quick add, favourites, own foods, drinks, meal feedback, meal-gap reminder, daily score, calendar | Done |
 | 2 | Pretend band, effort ring, heat / exhaustion alerts, breaks, tiredness hint, trends, streaks and badges | Done (real Polar Loop connection added when the bands arrive) |
 | 3 | Rider mode: shift, crash detection, countdown, emergency text, SOS, shade and water map, safety log | Done (test on a real phone; alerts go only to a test number) |
-| 4 | Voice food logging, food photos, Hindi / Urdu / Arabic, testing and fixes | Later |
+| 4 | Voice food logging, food photos, Hindi / Urdu / Arabic, testing and fixes | Done (translations to be checked by native speakers) |
 
 ## Open it in Android Studio
 
@@ -38,6 +38,8 @@ Design specs are in [`docs/`](docs): `nutrition-spec.md`, `band-and-health-spec.
 7. **Profile:** tap any line to change it.
 8. With the pretend band, every waiting time is 10 times shorter. Switching it off deletes its made-up data.
 9. **Rider mode:** tap **Start shift** on Today and allow location. Try **Shade & water**, hold **SOS** for 3 seconds, and **Pretend crash** (test builds only) for the "are you OK?" countdown. **End shift** shows the summary. **Profile → Safety log** lists every shift and crash check; set the test number there first, because alerts go only to it for now.
+11. **Food by voice or photo:** on Food, tap **Say it** and say what you ate in any of the four languages ("2 roti, dal and chai"), check the list and tap **Add all**. **Take photo** suggests dishes from the picture; pick one and how much. If the phone cannot listen, you can type instead.
+12. **Languages:** Profile → Language. Urdu and Arabic show right to left.
 10. Crash rule: with the band on, a crash needs a very sudden speed drop (30 km/h within 1.5 s) **and** a heart-rate spike (30 bpm) together; other signs only make it more certain. On the emulator, **Extended controls → Location** can play a GPS route.
 
 ## How the code is organised

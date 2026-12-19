@@ -1,5 +1,7 @@
 package app.riderhealth.today
 
+import app.riderhealth.data.displayName
+import app.riderhealth.data.displayFoodName
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -119,7 +121,7 @@ fun TodayScreen(
                         .border(2.dp, c.outlineVariant, RoundedCornerShape(26.dp)).clickable { onUsual(f) }.padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(f.name, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Text(f.displayName(), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     Text("${f.kcal.roundToInt()} kcal", style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
                     Box(Modifier.height(34.dp).clip(RoundedCornerShape(17.dp)).background(c.primary).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
                         Text(stringResource(R.string.t2_add), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold), color = c.onPrimary)
@@ -143,7 +145,7 @@ fun TodayScreen(
         var portions by remember(e.id) { mutableDoubleStateOf(e.portions) }
         AlertDialog(
             onDismissRequest = { editing = null },
-            title = { Text(e.foodName) },
+            title = { Text(displayFoodName(e.foodId, e.foodName)) },
             text = {
                 SingleChoice(listOf(0.5 to "½", 1.0 to "1", 1.5 to "1½", 2.0 to "2", 3.0 to "3"), portions) { portions = it }
             },
@@ -157,7 +159,7 @@ fun TodayScreen(
 internal fun MealRow(m: FoodLogEntity, onEdit: (() -> Unit)? = null, onDelete: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(m.foodName, style = MaterialTheme.typography.titleMedium)
+            Text(displayFoodName(m.foodId, m.foodName), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.portions_x, formatPortions(m.portions), m.portion, m.kcal.roundToInt()), style = MaterialTheme.typography.bodyMedium)
         }
         onEdit?.let { IconButton(it) { Icon(Icons.Filled.Edit, stringResource(R.string.change_portions)) } }
@@ -178,6 +180,9 @@ private fun QuickTile(label: String, icon: ImageVector, colour: Color, modifier:
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         Icon(icon, null, tint = Color.White, modifier = Modifier.size(30.dp))
-        Text(label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), color = Color.White)
+        Text(
+            label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), color = Color.White,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2, modifier = Modifier.padding(horizontal = 6.dp),
+        )
     }
 }

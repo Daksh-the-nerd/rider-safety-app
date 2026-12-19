@@ -24,4 +24,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     debugImplementation(libs.androidx.ui.tooling)
     implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.mlkit.image.labeling)
+    implementation(libs.androidx.activity.compose)
 }

@@ -62,7 +62,7 @@ fun drinkLabel(kind: DrinkKind): String = stringResource(
 )
 
 /** Short name and size of each drink, on two lines for the big buttons. */
-private fun DrinkKind.colour(): Color = when (this) {
+internal fun DrinkKind.colour(): Color = when (this) {
     DrinkKind.WATER -> Color(0xFF1767A6)
     DrinkKind.TEA_WITH_SUGAR -> Color(0xFF8A5A2B)
     DrinkKind.TEA_NO_SUGAR -> Color(0xFF2E7D6B)

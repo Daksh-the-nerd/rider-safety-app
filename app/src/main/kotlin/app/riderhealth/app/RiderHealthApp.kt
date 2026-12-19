@@ -12,6 +12,8 @@ import kotlinx.coroutines.SupervisorJob
 import app.riderhealth.data.ProfileRepository
 import app.riderhealth.nutrition.MealGapReminder
 import app.riderhealth.data.SafetyRepository
+import app.riderhealth.data.FoodNames
+import app.riderhealth.core.AppLanguage
 import app.riderhealth.ridermode.ShiftManager
 
 /** Creates the shared pieces once. Each screen gets only the repositories it needs. */
@@ -27,8 +29,12 @@ open class RiderHealthApp : Application() {
     /** Rider mode: shifts, crash detection and SOS. */
     val shifts by lazy { ShiftManager(this, profileRepo, safetyRepo, CoroutineScope(SupervisorJob() + Dispatchers.Main), monitor.latest) }
 
+    override fun attachBaseContext(base: android.content.Context) = super.attachBaseContext(AppLanguage.wrap(base))
+
     override fun onCreate() {
         super.onCreate()
+        FoodNames.lang = AppLanguage.get(this)
+        foodRepo.names // load food names in all languages
         MealGapReminder.schedule(this)
     }
 }

@@ -38,7 +38,8 @@ object FoodRules {
     fun search(foods: List<FoodEntity>, query: String, prefs: FoodPreferences): List<FoodEntity> {
         val q = query.trim().lowercase()
         val matches = if (q.isEmpty()) foods else foods.filter { f ->
-            f.name.lowercase().contains(q) || f.aliases.lowercase().split(',').any { it.trim().contains(q) }
+            f.name.lowercase().contains(q) || f.aliases.lowercase().split(',').any { it.trim().contains(q) } ||
+                FoodNames.current.foods[f.id]?.values?.any { it.contains(query.trim()) } == true
         }
         return matches.sortedWith(
             compareByDescending<FoodEntity> { fit(it, prefs).isGood }

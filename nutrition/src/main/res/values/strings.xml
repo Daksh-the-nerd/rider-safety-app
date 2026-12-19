@@ -96,4 +96,17 @@
     <string name="n2_good_meal">Good meal</string>
     <string name="n2_plus_protein">+%1$d g protein</string>
     <string name="n2_nice">Nice</string>
+    <string name="n4_say_it">Say it</string>
+    <string name="n4_take_photo">Take photo</string>
+    <string name="n4_what_eat">%1$s, what did you eat?</string>
+    <string name="n4_type_it">Type what you ate</string>
+    <string name="n4_done">Done</string>
+    <string name="n4_ate">%1$s ate</string>
+    <string name="n4_total">Total</string>
+    <string name="n4_add_all">Add all</string>
+    <string name="n4_say_again">Say again</string>
+    <string name="n4_not_caught">%1$s, no food heard</string>
+    <string name="n4_search">Search</string>
+    <string name="n4_what_is">%1$s, what is this?</string>
+    <string name="n4_add_kcal">Add · %1$d kcal</string>
 </resources>

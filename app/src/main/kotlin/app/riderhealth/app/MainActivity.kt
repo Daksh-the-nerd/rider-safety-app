@@ -5,6 +5,10 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
+import app.riderhealth.core.AppLanguage
+import app.riderhealth.data.FoodNames
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -96,6 +100,8 @@ private enum class Tab(val label: Int, val icon: ImageVector) {
 }
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(AppLanguage.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -109,15 +115,28 @@ private fun AppRoot(app: RiderHealthApp) {
     // Start loading the food list straight away.
     LaunchedEffect(Unit) { app.foodRepo.ensureSeeded() }
     val profile by app.profileRepo.profile.collectAsState(initial = LOADING)
+    val activity = LocalContext.current.findActivity()
 
     when {
         profile === LOADING -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         profile?.onboardingDone != true -> {
             val vm: ProfileViewModel = viewModel(key = "onboarding") { ProfileViewModel(app.profileRepo) }
+            // Picking a language in setup switches the app to it straight away.
+            LaunchedEffect(vm) { snapshotFlow { vm.language }.collect { code -> activity?.let { AppLanguage.apply(it, code) { c -> FoodNames.lang = c } } } }
             Scaffold { pad -> OnboardingScreen(vm, onDone = {}, modifier = Modifier.padding(pad)) }
         }
-        else -> MainTabs(app, profile!!.weightUpdatedAt)
+        else -> {
+            val code = profile!!.language
+            LaunchedEffect(code) { activity?.let { AppLanguage.apply(it, code) { c -> FoodNames.lang = c } } }
+            MainTabs(app, profile!!.weightUpdatedAt)
+        }
     }
+}
+
+private tailrec fun android.content.Context.findActivity(): android.app.Activity? = when (this) {
+    is android.app.Activity -> this
+    is android.content.ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 /** Marker for "profile not loaded yet", so we don't flash the setup screens. */
