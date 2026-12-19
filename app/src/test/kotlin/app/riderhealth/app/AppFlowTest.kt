@@ -26,6 +26,8 @@ import app.riderhealth.ridermode.Places
 import app.riderhealth.ridermode.RtaRestAreas
 import app.riderhealth.nutrition.VoiceForTest
 import app.riderhealth.nutrition.PhotoForTest
+import app.riderhealth.nutrition.PhotoAi
+import app.riderhealth.nutrition.PhotoAnswer
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
@@ -299,15 +301,39 @@ class AppFlowTest {
         tap("Add all")
         waitFor("Say it")
         PhotoForTest.labels = listOf("Rice", "Food")
-        tap("Take photo")
-        waitFor("Ravi, what is this?")
+        PhotoAi.forTest = PhotoAnswer("chicken_biryani", 1.0, true)
+        // Pop-ups from adding the spoken food ("Good meal", "All done today") may appear: close them, then take the photo.
+        rule.waitUntil(20_000) {
+            fun has(t: String) = rule.onAllNodesWithText(t).fetchSemanticsNodes().isNotEmpty()
+            when {
+                has("Ravi, is this Chicken biryani?") -> true
+                has("Nice") -> { tap("Nice"); false }
+                has("Keep going") -> { tap("Keep going"); false }
+                has("Take photo") -> { tap("Take photo"); false }
+                else -> false
+            }
+        }
+        waitFor("Ravi, is this Chicken biryani?")
+        snap("s4-04-is-this")
+        // "No" goes to the suggestions to pick from (closing any late pop-up first)
+        rule.waitUntil(20_000) {
+            fun has(t: String) = rule.onAllNodesWithText(t).fetchSemanticsNodes().isNotEmpty()
+            when {
+                has("Ravi, what is this?") -> true
+                has("Nice") -> { tap("Nice"); false }
+                has("Keep going") -> { tap("Keep going"); false }
+                has("No") -> { tap("No"); false }
+                else -> false
+            }
+        }
         waitFor("Chicken biryani")
-        snap("s4-04-photo")
+        snap("s4-05-photo-pick")
         rule.onNodeWithText("Add ·", substring = true).performClick()
         rule.waitForIdle()
         // Logging may finish the day's food goal and show a celebration instead.
         rule.waitUntil(10_000) { listOf("Say it", "All done today", "Good meal").any { rule.onAllNodesWithText(it, substring = true).fetchSemanticsNodes().isNotEmpty() } }
         VoiceForTest.heard = null
         PhotoForTest.labels = null
+        PhotoAi.forTest = null
     }
 }

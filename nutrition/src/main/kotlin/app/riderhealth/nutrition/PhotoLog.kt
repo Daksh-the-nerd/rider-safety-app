@@ -43,6 +43,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.riderhealth.core.ui.BigButton
+import app.riderhealth.core.ui.BigOutlinedButton
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.FileProvider
+import java.io.File
 import app.riderhealth.data.FoodEntity
 import app.riderhealth.data.displayName
 import com.google.mlkit.vision.common.InputImage
@@ -92,40 +97,91 @@ object PhotoGuess {
     }
 }
 
-/** "Ravi, what is this?": take a photo, pick the dish from suggestions, choose how much, add. */
+/**
+ * Take a photo of the food. With the photo server on: "Ravi, is this chicken biryani?" Yes / No.
+ * No (or no internet): pick the dish from suggestions, choose how much, add.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PhotoLogScreen(vm: NutritionViewModel, name: String, onSearch: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
     var photo by remember { mutableStateOf<Bitmap?>(null) }
     var labels by remember { mutableStateOf(PhotoForTest.labels) }
+    var answer by remember { mutableStateOf<PhotoAnswer?>(null) }
+    var looking by remember { mutableStateOf(PhotoForTest.labels != null && PhotoAi.isOn) }
+    var askedAi by remember { mutableStateOf(false) }
+    var refused by remember { mutableStateOf(false) }
     var asked by remember { mutableStateOf(false) }
-    val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bmp ->
-        if (bmp == null) onClose() else photo = bmp
+    val photoUri = remember {
+        val dir = File(context.cacheDir, "photos").apply { mkdirs() }
+        FileProvider.getUriForFile(context, context.packageName + ".photos", File(dir, "meal.jpg"))
+    }
+    val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val bmp = if (ok) PhotoAi.load(context, photoUri) else null
+        if (bmp == null) onClose() else { photo = bmp; looking = PhotoAi.isOn }
     }
     LaunchedEffect(Unit) {
-        if (labels == null && !asked) { asked = true; runCatching { takePhoto.launch(null) }.onFailure { onClose() } }
+        if (labels == null && !asked) { asked = true; runCatching { takePhoto.launch(photoUri) }.onFailure { onClose() } }
+    }
+    val all by vm.allFoods.collectAsState()
+    LaunchedEffect(photo, looking, all) {
+        if (looking && !askedAi && (photo != null || PhotoAi.forTest != null) && all.isNotEmpty()) {
+            askedAi = true
+            val a = photo?.let { PhotoAi.recognise(it, all) } ?: PhotoAi.forTest
+            answer = a?.takeIf { x -> all.any { it.id == x.foodId } }
+            looking = false
+        }
     }
     LaunchedEffect(photo) { photo?.let { labels = PhotoGuess.labels(it) } }
 
     val usual by vm.usual.collectAsState()
     val popular by vm.popular.collectAsState()
-    val all by vm.allFoods.collectAsState()
     val byId = remember(all) { all.associateBy { it.id } }
-    val suggestions = remember(labels, usual, byId) {
+    val aiFood = answer?.let { byId[it.foodId] }
+    val suggestions = remember(labels, usual, byId, aiFood) {
         val guessed = PhotoGuess.foodIds(labels.orEmpty()).mapNotNull { byId[it] }
-        (guessed + usual + popular).distinctBy { it.id }.take(5)
+        (listOfNotNull(aiFood) + guessed + usual + popular).distinctBy { it.id }.take(5)
     }
     var picked by remember { mutableStateOf<FoodEntity?>(null) }
-    var portions by remember { mutableDoubleStateOf(1.0) }
+    var portions by remember(answer) { mutableDoubleStateOf(answer?.portions ?: 1.0) }
     val choice = picked ?: suggestions.firstOrNull()
     val c = MaterialTheme.colorScheme
 
-    if (labels == null) {
-        Box(modifier.fillMaxSize().background(c.background), contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.PhotoCamera, null, tint = c.primary, modifier = Modifier.padding(24.dp))
+    if (looking || (labels == null && photo == null)) {
+        Column(modifier.fillMaxSize().background(c.background).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically)) {
+            photo?.let { Image(it.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(26.dp))) }
+            CircularProgressIndicator(color = c.primary)
+            if (looking) Text(stringResource(R.string.n4_looking), style = MaterialTheme.typography.titleLarge)
         }
         return
     }
+
+    // "Ravi, is this chicken biryani?" Yes / No
+    if (aiFood != null && !refused) {
+        Column(modifier.fillMaxSize().background(c.background).padding(horizontal = 24.dp, vertical = 16.dp)) {
+            BackCircle(onClose)
+            Spacer(Modifier.height(16.dp))
+            Text(stringResource(R.string.n4_is_this, name, aiFood.displayName()), style = MaterialTheme.typography.displaySmall)
+            Spacer(Modifier.height(16.dp))
+            Box(Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(26.dp)).background(c.surfaceVariant), contentAlignment = Alignment.Center) {
+                photo?.let { Image(it.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+                    ?: Icon(Icons.Outlined.PhotoCamera, null, tint = c.onSurfaceVariant)
+            }
+            Spacer(Modifier.height(16.dp))
+            Text(
+                (if (portions == 1.0) "" else "${amountText(portions)} × ") + "${aiFood.portion} · ${(aiFood.kcal * portions).roundToInt()} kcal",
+                style = MaterialTheme.typography.titleMedium, color = c.onSurfaceVariant,
+            )
+            Spacer(Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                BigOutlinedButton(stringResource(R.string.n4_no), onClick = { refused = true; picked = aiFood }, modifier = Modifier.weight(1f))
+                BigButton(stringResource(R.string.n4_yes), onClick = { vm.logFood(aiFood, portions); onClose() }, modifier = Modifier.weight(2f))
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+        return
+    }
+
     Column(modifier.fillMaxSize().background(c.background).padding(horizontal = 24.dp, vertical = 16.dp)) {
         BackCircle(onClose)
         Spacer(Modifier.height(16.dp))
@@ -133,7 +189,7 @@ fun PhotoLogScreen(vm: NutritionViewModel, name: String, onSearch: () -> Unit, o
             Text(stringResource(R.string.n4_what_is, name), style = MaterialTheme.typography.displaySmall)
             Spacer(Modifier.height(14.dp))
             Box(
-                Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(26.dp)).background(c.surfaceVariant).clickable { takePhoto.launch(null) },
+                Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(26.dp)).background(c.surfaceVariant).clickable { takePhoto.launch(photoUri) },
                 contentAlignment = Alignment.Center,
             ) {
                 photo?.let { Image(it.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
@@ -166,6 +222,8 @@ fun PhotoLogScreen(vm: NutritionViewModel, name: String, onSearch: () -> Unit, o
         Spacer(Modifier.height(16.dp))
     }
 }
+
+private fun amountText(p: Double) = when (p) { 0.5 -> "½"; 1.5 -> "1½"; else -> if (p % 1.0 == 0.0) p.toInt().toString() else p.toString() }
 
 @Composable
 private fun Choice(text: String, on: Boolean, onClick: () -> Unit) {

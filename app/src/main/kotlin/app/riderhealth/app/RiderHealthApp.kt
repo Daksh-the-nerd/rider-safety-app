@@ -13,6 +13,7 @@ import app.riderhealth.data.ProfileRepository
 import app.riderhealth.nutrition.MealGapReminder
 import app.riderhealth.data.SafetyRepository
 import app.riderhealth.data.FoodNames
+import app.riderhealth.nutrition.PhotoAi
 import app.riderhealth.core.AppLanguage
 import app.riderhealth.ridermode.ShiftManager
 
@@ -34,6 +35,8 @@ open class RiderHealthApp : Application() {
     override fun onCreate() {
         super.onCreate()
         FoodNames.lang = AppLanguage.get(this)
+        PhotoAi.serverUrl = BuildConfig.PHOTO_SERVER_URL
+        PhotoAi.appToken = BuildConfig.PHOTO_APP_TOKEN
         foodRepo.names // load food names in all languages
         MealGapReminder.schedule(this)
     }

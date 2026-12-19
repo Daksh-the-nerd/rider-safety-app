@@ -104,4 +104,8 @@
     <string name="n4_search">खोजें</string>
     <string name="n4_what_is">%1$s, यह क्या है?</string>
     <string name="n4_add_kcal">जोड़ें · %1$d kcal</string>
+    <string name="n4_is_this">%1$s, क्या यह %2$s है?</string>
+    <string name="n4_yes">हाँ</string>
+    <string name="n4_no">नहीं</string>
+    <string name="n4_looking">देख रहे हैं…</string>
 </resources>

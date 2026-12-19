@@ -11,6 +11,8 @@ android {
     defaultConfig {
         applicationId = "app.riderhealth"
         minSdk = 26
+        buildConfigField("String", "PHOTO_SERVER_URL", "\"${project.findProperty("riderPhotoServerUrl") ?: ""}\"")
+        buildConfigField("String", "PHOTO_APP_TOKEN", "\"${project.findProperty("riderPhotoAppToken") ?: ""}\"")
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0-stage1"
@@ -26,7 +28,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     testOptions {
         unitTests.isIncludeAndroidResources = true
         unitTests.all {

@@ -63,6 +63,10 @@ Every number a dietitian or doctor should decide is in two files:
 All of them are listed, with who must confirm each, in the "Rider Health: things to confirm" doc.
 The food list is built by `scripts/make_foods.py` into `data/src/main/assets/foods.json`.
 
+## Photo recognition
+
+Food photos are recognised by Claude through a small server in `photo-server/` (Cloudflare). Setup steps are in `photo-server/README.md`. Until the server address is set in `gradle.properties` (`riderPhotoServerUrl`), photos use the phone's own suggestions.
+
 ## Important limits
 
 - **Placeholder targets.** Protein, carbohydrate, fat and water targets use placeholder values until a dietitian sets them.
