@@ -53,4 +53,7 @@
     <string name="rm_out_test">Test</string>
     <string name="rm_out_logged">Logged</string>
     <string name="rm_out_rode_on">Rode on</string>
+    <string name="rm_rta_rest">RTA rest area</string>
+    <string name="rm_summer_only">15 Jun – 15 Sep</string>
+    <string name="rm_test_location">Test location: Dubai</string>
 </resources>

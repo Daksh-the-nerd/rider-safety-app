@@ -22,6 +22,7 @@ import app.riderhealth.engine.AlertKind
 import app.riderhealth.ridermode.Place
 import app.riderhealth.ridermode.PlaceKind
 import app.riderhealth.ridermode.Places
+import app.riderhealth.ridermode.RtaRestAreas
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
@@ -240,8 +241,12 @@ class AppFlowTest {
         Places.forTest = listOf(
             Place("ENOC petrol station", 25.205, 55.271, setOf(PlaceKind.SHADE, PlaceKind.WATER), 350),
         )
+        RtaRestAreas.forTest = listOf(
+            Place("Business Bay Metro Station", 25.1912, 55.2603, setOf(PlaceKind.REST, PlaceKind.SHADE, PlaceKind.WATER), 0, rta = true, summerOnly = true),
+        )
         tap("Shade & water")
         waitFor("Go there")
+        waitFor("RTA rest area")
         snap("s3-03-map")
         rule.onNodeWithContentDescription("Back").performClick()
         waitFor("Ravi, on shift")

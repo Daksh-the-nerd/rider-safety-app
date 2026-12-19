@@ -15,7 +15,13 @@ import kotlin.math.sqrt
 enum class PlaceKind { SHADE, WATER, REST }
 
 /** A nearby place with shade, water or somewhere to rest. */
-data class Place(val name: String, val lat: Double, val lon: Double, val kinds: Set<PlaceKind>, val metres: Int)
+data class Place(
+    val name: String, val lat: Double, val lon: Double, val kinds: Set<PlaceKind>, val metres: Int,
+    /** One of RTA's rest areas for delivery riders. */
+    val rta: Boolean = false,
+    /** RTA's temporary rest areas open only 15 June to 15 September. */
+    val summerOnly: Boolean = false,
+)
 
 /**
  * Nearby places from OpenStreetMap (Overpass). The map data has no "shade" label, so places that usually have
@@ -39,10 +45,10 @@ object Places {
         "shop=convenience" to "Shop", "shop=supermarket" to "Supermarket",
     )
 
-    /** Places within [radiusM] metres, nearest first. Empty if there is no internet. */
     /** Set by tests to skip the internet. */
     @Volatile var forTest: List<Place>? = null
 
+    /** Places within [radiusM] metres, nearest first. Empty if there is no internet. */
     suspend fun near(lat: Double, lon: Double, radiusM: Int = 1500): List<Place> = forTest ?: withContext(Dispatchers.IO) {
         runCatching {
             val parts = kindsByTag.keys.joinToString("") { tag ->

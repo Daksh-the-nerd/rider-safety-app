@@ -226,7 +226,7 @@ private fun MainTabs(app: RiderHealthApp, weightUpdatedAt: Long) {
         }
         showMap && shift != null -> FullScreen(MaterialTheme.colorScheme.background) {
             BackHandler { showMap = false }
-            MapScreen(shift!!.lat, shift!!.lon, onBack = { showMap = false }, showMap = !isRobolectric())
+            MapScreen(shift!!.lat, shift!!.lon, onBack = { showMap = false }, showMap = !isRobolectric(), testBuild = debug)
         }
         alert != null -> FullScreen(if (alert == AlertKind.EXHAUSTION) HealthColors.Amber else HealthColors.HeatRed) {
             AlertScreen(alert!!, name, s.breakMinutes, s.heatRestMinutes, onStopped = monitor::stoppedForHeat, onStartBreak = { monitor.startBreak() }, onNotNow = monitor::notNow)

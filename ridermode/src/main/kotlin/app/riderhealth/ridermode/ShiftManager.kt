@@ -190,6 +190,10 @@ class ShiftManager(
             }
             if (hasLocation()) runCatching {
                 lm?.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1_000L, 0f, locationListener, Looper.getMainLooper())
+                // Show where the rider is straight away, before the first GPS fix (used for the map only).
+                val last = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+                    .mapNotNull { runCatching { lm?.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }
+                if (last != null) _shift.value?.let { if (it.lat == null) _shift.value = it.copy(lat = last.latitude, lon = last.longitude) }
             }
             ShiftService.start(context, hasLocation())
         } else if (!on && sensorsOn) {
