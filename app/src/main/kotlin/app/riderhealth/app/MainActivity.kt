@@ -180,8 +180,12 @@ private fun MainTabs(app: RiderHealthApp, weightUpdatedAt: Long) {
         when (tab) {
             Tab.TODAY -> if (shift != null) {
                 OnShiftScreen(
-                    name, shift!!, monitor.feelsLikeC, debug,
-                    onSos = shifts::sos, onMap = { showMap = true }, onEnd = shifts::endShift, onPretendCrash = shifts::pretendCrash, modifier = m,
+                    name, shift!!, debug,
+                    onSos = shifts::sos, onMap = { showMap = true }, onEnd = shifts::endShift, onPretendCrash = shifts::pretendCrash,
+                    onWater = { nutritionVm.logDrink(DrinkKind.WATER) },
+                    onChai = { nutritionVm.logDrink(DrinkKind.TEA_WITH_SUGAR) },
+                    onMeal = { tab = Tab.FOOD },
+                    modifier = m,
                 )
             } else TodayScreen(
                 todayVm, effort, usual,

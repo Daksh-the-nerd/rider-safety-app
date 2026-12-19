@@ -56,4 +56,8 @@
     <string name="rm_rta_rest">RTA rest area</string>
     <string name="rm_summer_only">15 Jun – 15 Sep</string>
     <string name="rm_test_location">Test location: Dubai</string>
+    <string name="rm_add_food_water">Add food &amp; water</string>
+    <string name="rm_add_water">Add water</string>
+    <string name="rm_add_chai">Add chai</string>
+    <string name="rm_add_meal">Add meal</string>
 </resources>

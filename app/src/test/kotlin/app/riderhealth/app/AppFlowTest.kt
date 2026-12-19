@@ -238,6 +238,9 @@ class AppFlowTest {
         rule.runOnUiThread { if (app.shifts.shift.value == null) app.shifts.startShift() }
         waitFor("Ravi, on shift")
         snap("s3-02-on-shift")
+        // Food and water can be added during a shift
+        tap("Add water")
+        waitFor("Ravi, on shift")
         Places.forTest = listOf(
             Place("ENOC petrol station", 25.205, 55.271, setOf(PlaceKind.SHADE, PlaceKind.WATER), 350),
         )

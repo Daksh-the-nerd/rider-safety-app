@@ -26,6 +26,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Coffee
+import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Phone
@@ -34,9 +36,7 @@ import androidx.compose.material.icons.outlined.ReportProblem
 import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.WaterDrop
-import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.outlined.TwoWheeler
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -92,6 +92,7 @@ private val SosTint = Color(0xFFFBE3E1)
 private val Blue = Color(0xFF1767A6)
 private val Orange = Color(0xFFE8772E)
 private val Dark = Color(0xFF13201B)
+private val ChaiBrown = Color(0xFF8A5A2B)
 
 /** The dark "Start shift" button at the top of Today. */
 @Composable
@@ -111,8 +112,9 @@ fun StartShiftCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
 /** Rider mode while on shift: time, distance, speed, heat, the SOS button, the map and End shift. */
 @Composable
 fun OnShiftScreen(
-    name: String, shift: OnShift, feelsLikeC: Double?, showTestTools: Boolean,
-    onSos: () -> Unit, onMap: () -> Unit, onEnd: () -> Unit, onPretendCrash: () -> Unit, modifier: Modifier = Modifier,
+    name: String, shift: OnShift, showTestTools: Boolean,
+    onSos: () -> Unit, onMap: () -> Unit, onEnd: () -> Unit, onPretendCrash: () -> Unit,
+    onWater: () -> Unit, onChai: () -> Unit, onMeal: () -> Unit, modifier: Modifier = Modifier,
 ) {
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); delay(1_000) } }
@@ -138,32 +140,47 @@ fun OnShiftScreen(
             Stat(Icons.Outlined.Schedule, c.primary, "%d:%02d".format(mins / 60, mins % 60), "h", stringResource(R.string.rm_on_shift_time), Modifier.weight(1f))
             Stat(Icons.Outlined.Route, Blue, if (shift.km < 10) "%.1f".format(shift.km) else shift.km.roundToInt().toString(), "km", stringResource(R.string.rm_ridden), Modifier.weight(1f))
         }
+        Spacer(Modifier.height(18.dp))
+        Text(stringResource(R.string.rm_add_food_water), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Stat(Icons.Outlined.Speed, Orange, shift.speedKmh?.roundToInt()?.toString() ?: "—", "km/h", stringResource(R.string.rm_speed), Modifier.weight(1f))
-            Stat(Icons.Outlined.WbSunny, Orange, feelsLikeC?.let { "${it.roundToInt()}°" } ?: "—", "C", stringResource(R.string.rm_feels_like), Modifier.weight(1f))
+            AddTile(stringResource(R.string.rm_add_water), Icons.Outlined.WaterDrop, Blue, Modifier.weight(1f), onWater)
+            AddTile(stringResource(R.string.rm_add_chai), Icons.Outlined.Coffee, ChaiBrown, Modifier.weight(1f), onChai)
+            AddTile(stringResource(R.string.rm_add_meal), Icons.Outlined.Restaurant, c.primary, Modifier.weight(1f), onMeal)
         }
         Spacer(Modifier.height(18.dp))
         SosButton(onHolding = { holding = it }, onSos = onSos, modifier = Modifier.align(Alignment.CenterHorizontally))
         Spacer(Modifier.height(18.dp))
-        OutlinedButton(
-            onClick = onMap, modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp), shape = RoundedCornerShape(50),
-            border = androidx.compose.foundation.BorderStroke(2.dp, c.outlineVariant),
-        ) {
-            Icon(Icons.Outlined.Map, null, tint = c.primary)
-            Spacer(Modifier.size(8.dp))
-            Text(stringResource(R.string.rm_shade_water), style = MaterialTheme.typography.labelLarge, color = c.onSurface)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedButton(
+                onClick = onMap, modifier = Modifier.weight(1f).heightIn(min = 60.dp), shape = RoundedCornerShape(50),
+                border = androidx.compose.foundation.BorderStroke(2.dp, c.outlineVariant), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp),
+            ) {
+                Icon(Icons.Outlined.Map, null, tint = c.primary, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.size(6.dp))
+                Text(stringResource(R.string.rm_shade_water), style = MaterialTheme.typography.labelLarge, color = c.onSurface, maxLines = 1, softWrap = false)
+            }
+            Button(
+                onClick = onEnd, modifier = Modifier.weight(1f).heightIn(min = 60.dp), shape = RoundedCornerShape(50),
+                colors = ButtonDefaults.buttonColors(containerColor = Dark, contentColor = Color.White),
+            ) { Text(stringResource(R.string.rm_end_shift), style = MaterialTheme.typography.labelLarge, maxLines = 1) }
         }
-        Spacer(Modifier.height(10.dp))
-        Button(
-            onClick = onEnd, modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp), shape = RoundedCornerShape(50),
-            colors = ButtonDefaults.buttonColors(containerColor = Dark, contentColor = Color.White),
-        ) { Text(stringResource(R.string.rm_end_shift), style = MaterialTheme.typography.labelLarge) }
         if (showTestTools) {
             Spacer(Modifier.height(10.dp))
             BigOutlinedButton(stringResource(R.string.rm_pretend_crash), onClick = onPretendCrash)
         }
         Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun AddTile(label: String, icon: ImageVector, colour: Color, modifier: Modifier, onClick: () -> Unit) {
+    Column(
+        modifier.height(88.dp).clip(RoundedCornerShape(24.dp)).background(colour).clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(icon, null, tint = Color.White, modifier = Modifier.size(28.dp))
+        Text(label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), color = Color.White, maxLines = 1)
     }
 }
 
